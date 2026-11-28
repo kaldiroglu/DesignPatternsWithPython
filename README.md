@@ -32,8 +32,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Visitor, with Interpreter as a section of it | `checkout` (main example), `gof`, `file`, `factory`, `interpreter`, `hw` |
 | Behavioral | Chain of Responsibility | `expense` (main example), `gof`, `call_center`, `hw` |
 | Behavioral | Mediator | `chat` (main example), `gof`, `traffic`, `hw` |
+| Behavioral | Memento | `game` (main example), `gof`, `gui`, `hw` |
 
-The other patterns follow one at a time, in the order the course teaches them.
+With Memento, every Behavioral pattern of the course is ported. The Structural and
+Creational patterns follow, one at a time.
 
 ## Layout
 
@@ -181,6 +183,19 @@ tests/mediator/    test_chat_problem.py, test_chat_solution.py, test_font_dialog
                    test_traffic.py, test_homework.py, test_runner.py
 ```
 
+For Memento:
+
+```
+src/dev/kaldiroglu/memento/
+  __main__.py      the runner
+  game/            common.py, setters.py, history.py, copying.py, copy_fix.py, solution.py
+  gof/             common.py, problem.py, solution.py
+  gui/             window.py
+  hw/              editor.py, rollback.py, incremental.py
+tests/memento/     test_game_problem.py, test_game_solution.py, test_constraint_solver.py,
+                   test_gui.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -294,6 +309,23 @@ and `functools.partial` instead of command classes, and its runs print the same 
   car's `threading.Event`, so no car polls. The tests count what an object holds with
   `printed.held_by`. The docstrings name the GoF roles: Mediator, ConcreteMediator,
   Colleague, ConcreteColleague.
+- **The Memento is a frozen dataclass inside its originator, with underscore names.** In
+  the main example `Player.save()` returns a `Player.Checkpoint`, and only
+  `Player.load(checkpoint)` reads it. Every attribute of the checkpoint starts with an
+  underscore (`_health`, `_position`, `_inventory`), and it has no method or property of
+  its own. It is frozen, its repr does not show what it holds, and `==` does not compare
+  its contents. The underscore is a convention: it tells other code not to read these
+  names. Python does not stop that code; a type checker and the people who read the code
+  enforce it, and the tests check that the caretaker reads nothing inside a memento. The
+  class sits inside the originator so that the caretaker can name it in a type hint,
+  `list[Player.Checkpoint]`. The inventory is saved as a tuple, which cannot change, so the
+  save never shares the player's list. The stage before the pattern shows that bug with
+  Python's own copy tools: `copy.copy(player)` copies the attribute values, the list is one
+  of them, so the copy and the player hold one list; the quick fix needs `copy.deepcopy`
+  twice, when saving and when loading. GoF's own example keeps GoF's `create_memento` and
+  `set_memento`. The GUI window holds its state as one frozen dataclass and changes it with
+  `dataclasses.replace`, so its memento holds that value without a copy. The docstrings
+  name the GoF roles: Originator, Memento, Caretaker.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -334,4 +366,6 @@ uv run python -m dev.kaldiroglu.chain_of_responsibility   # lists the Chain of R
 uv run python -m dev.kaldiroglu.chain_of_responsibility expense-problem-stage-three  # runs one of them
 uv run python -m dev.kaldiroglu.mediator         # lists the Mediator runs
 uv run python -m dev.kaldiroglu.mediator chat-two-ways            # runs one of them
+uv run python -m dev.kaldiroglu.memento          # lists the Memento runs
+uv run python -m dev.kaldiroglu.memento game-problem-copy         # runs one of them
 ```

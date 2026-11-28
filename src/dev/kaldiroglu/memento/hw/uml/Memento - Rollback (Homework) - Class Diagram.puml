@@ -1,0 +1,30 @@
+@startuml "Memento - Rollback (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A batch of transfers that rolls back when one fails
+class Batch <<Caretaker>> {
+  - _transfers : list[Transfer]
+  + add(source, target, amount)
+  + run(accounts) : str
+}
+class Transfer <<frozen dataclass>> {
+  + source, target : Account
+  + amount : int
+}
+class Account <<Originator>> {
+  - _owner : str
+  - _balance : int
+  + withdraw(amount)
+  + deposit(amount)
+  + save() : Saved
+  + restore(saved)
+}
+class "Account.Saved" as Saved <<Memento>> {
+  - _balance : int
+}
+Batch --> "*" Transfer
+Transfer --> Account
+Batch ..> Saved : keeps one per account
+Account ..> Saved : creates, reads
+@enduml

@@ -1,0 +1,30 @@
+@startuml "Memento - Constraint Solver (GoF) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's sample code — Design Patterns, pp. 283-291
+class MoveCommand <<Caretaker>> {
+  - _state : ConstraintSolver.Memento
+  + execute()
+  + unexecute()
+}
+class ConstraintSolver <<Originator>> {
+  - _bend_x : int
+  + solve()
+  + create_memento() : Memento
+  + set_memento(memento)
+  + line : str
+}
+class "ConstraintSolver.Memento" as M <<Memento>> {
+  - _bend_x : int
+}
+class Graphic {
+  + name : str
+  + x : int
+  + move(dx)
+}
+MoveCommand --> ConstraintSolver
+MoveCommand --> Graphic
+MoveCommand o--> M
+ConstraintSolver ..> M : creates, reads
+@enduml

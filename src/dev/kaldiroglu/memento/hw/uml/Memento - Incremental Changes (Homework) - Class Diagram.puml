@@ -1,0 +1,25 @@
+@startuml "Memento - Incremental Changes (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A memento that holds only the cells an edit changed
+class "two_cells()" as Run <<Caretaker>>
+class Sheet <<Originator>> {
+  - _cells : dict[str, int]
+  + update(new_values) : Change
+  + undo(change)
+  + __getitem__(cell) : int
+  + __len__() : int
+}
+class "Sheet.Change" as Change <<Memento>> {
+  - _old_values : Mapping[str, int]
+  + __len__() : int
+}
+Run --> Sheet
+Run --> Change : keeps
+Sheet ..> Change : creates, reads
+note bottom of Change
+  Holds the old values of the
+  changed cells, not the whole sheet.
+end note
+@enduml

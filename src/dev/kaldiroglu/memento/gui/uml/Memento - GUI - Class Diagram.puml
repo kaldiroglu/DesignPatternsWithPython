@@ -1,0 +1,31 @@
+@startuml "Memento - GUI - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A GUI component that saves its state in a memento
+class "move_and_undo()" as Run <<Caretaker>>
+class GuiComponent <<Originator>> {
+  - _name : str
+  - _state : GuiComponentState
+  + name : str
+  + move_to(x, y)
+  + resize(length, width)
+  + create_memento() : Memento
+  + restore(memento)
+}
+class "GuiComponent.Memento" as Memento <<Memento>> {
+  - _state : GuiComponentState
+}
+class GuiComponentState <<frozen dataclass>> {
+  + x, y, length, width : int
+}
+Run --> GuiComponent
+Run --> Memento : keeps
+GuiComponent ..> Memento : creates, reads
+GuiComponent --> GuiComponentState
+Memento --> GuiComponentState
+note bottom of Memento
+  Inside GuiComponent: only the
+  window makes one or reads it.
+end note
+@enduml

@@ -1,0 +1,32 @@
+@startuml "Memento - Game (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The player makes its checkpoint; the game keeps it
+class Game <<Caretaker>> {
+  - _checkpoints : list[Player.Checkpoint]
+  + checkpoint(player)
+  + load_latest(player)
+  + __len__() : int
+}
+class Player <<Originator>> {
+  - _health : int
+  - _position : str
+  - _inventory : list[str]
+  + save() : Checkpoint
+  + load(checkpoint)
+}
+class "Player.Checkpoint" as C <<Memento>> {
+  - _health : int
+  - _position : str
+  - _inventory : tuple[str, ...]
+}
+Game --> Player
+Game o--> "*" C : keeps
+Player ..> C : creates, reads
+note bottom of C
+  <b>A frozen dataclass.</b>
+  Underscore names only, nothing to call.
+  The inventory is a tuple: it cannot change.
+end note
+@enduml

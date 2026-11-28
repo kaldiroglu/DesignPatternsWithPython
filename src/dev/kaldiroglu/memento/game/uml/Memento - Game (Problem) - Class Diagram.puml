@@ -1,0 +1,46 @@
+@startuml "Memento - Game (Problem) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Saving a player at a checkpoint: three attempts
+package "stage one: setters" {
+  class "setters.Player" as P1 {
+    + health : int {settable}
+    + position : str {settable}
+    + inventory : tuple[str, ...] {settable}
+  }
+  note bottom of P1
+    <b>A setter for every value.</b>
+    Anyone may set health to 999.
+  end note
+}
+package "stage two: history" {
+  class "history.Player" as P2 {
+    - _checkpoints : list[_Saved]
+    + save_checkpoint()
+    + load_checkpoint()
+  }
+  note bottom of P2
+    <b>The player keeps its own saves.</b>
+  end note
+}
+package "stage three: copying" {
+  class "copying.Game" as G3 {
+    - _checkpoint : Player
+    + checkpoint(player)
+    + load_screen() : str
+  }
+  class "copying.Player" as P3 {
+    + restore_from(checkpoint : Player)
+  }
+  note bottom of P3
+    <b>copy.copy shares the inventory list.</b>
+    The checkpoint changes with the player.
+    <b>The save is a whole Player.</b>
+    The game can read and change it.
+  end note
+}
+P1 -[hidden]right- P2
+P2 -[hidden]right- G3
+G3 --> P3 : copy.copy(player)
+@enduml
