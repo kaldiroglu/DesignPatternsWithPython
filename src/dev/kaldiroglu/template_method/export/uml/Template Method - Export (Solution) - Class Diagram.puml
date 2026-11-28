@@ -1,0 +1,34 @@
+@startuml "Template Method - Export (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — the export algorithm, written once
+
+abstract class ReportExporter <<AbstractClass>> {
+  + {final} export(user, report) : Export
+  # {abstract} _header() : str
+  # {abstract} _row(sale) : str
+  # {abstract} _extension() : str
+  # _footer() : str
+}
+class CsvExporter <<ConcreteClass>>
+class HtmlExporter <<ConcreteClass>> {
+  # _footer() : str
+}
+class MarkdownExporter <<ConcreteClass>>
+class AuditLog {
+  + record(user, export, rows)
+}
+
+ReportExporter <|-- CsvExporter
+ReportExporter <|-- HtmlExporter
+ReportExporter <|-- MarkdownExporter
+ReportExporter -right-> AuditLog
+
+note top of ReportExporter
+  <b>export() is the template method, marked @final.</b>
+  Check permission, header, rows, footer,
+  file name, audit: always in this order.
+  _footer() is a hook: empty by default.
+end note
+@enduml

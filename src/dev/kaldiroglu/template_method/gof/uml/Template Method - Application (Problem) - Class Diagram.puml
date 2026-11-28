@@ -1,0 +1,26 @@
+@startuml "Template Method - Application (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam classAttributeIconSize 0
+hide empty members
+title Before the pattern — each application copies the steps
+
+class DrawApplication {
+  + open_document(name)
+  + events : tuple[str, ...]
+}
+class SpreadsheetApplication {
+  + open_document(name)
+  + events : tuple[str, ...]
+}
+DrawApplication -[hidden]right- SpreadsheetApplication
+
+note bottom of DrawApplication
+  Check the name, add the document,
+  open it, read shapes.
+end note
+note bottom of SpreadsheetApplication
+  <b>The same steps, written again.</b>
+  It adds "remember the last file"
+  in a place it chose.
+end note
+@enduml

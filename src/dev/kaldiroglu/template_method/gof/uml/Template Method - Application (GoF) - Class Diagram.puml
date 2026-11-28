@@ -1,0 +1,43 @@
+@startuml "Template Method - Application (GoF) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's own example — Design Patterns, pp. 325-330
+
+abstract class Application <<AbstractClass>> {
+  + {final} open_document(name)
+  # {abstract} _can_open_document(name) : bool
+  # {abstract} _do_create_document(name) : Document | None
+  # _about_to_open_document(document)
+}
+abstract class Document {
+  + name : str
+  + is_open : bool
+  + open()
+  + {abstract} do_read() : str
+}
+class DrawApplication <<ConcreteClass>>
+class SpreadsheetApplication <<ConcreteClass>> {
+  # _about_to_open_document(document)
+}
+class DrawDocument <<ConcreteClass>>
+class SpreadsheetDocument <<ConcreteClass>>
+
+Application <|-- DrawApplication
+Application <|-- SpreadsheetApplication
+Document <|-- DrawDocument
+Document <|-- SpreadsheetDocument
+Application o-right-> "*" Document
+
+note top of Application
+  <b>open_document() is the template method.</b>
+  _do_create_document() is a factory method:
+  DrawApplication creates a DrawDocument.
+  _about_to_open_document() is a hook.
+end note
+note top of Document
+  do_read() is a primitive operation
+  that each kind of document writes.
+end note
+@enduml

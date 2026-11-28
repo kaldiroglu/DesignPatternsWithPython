@@ -1,0 +1,41 @@
+@startuml "Template Method - Task - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A repeated task
+
+abstract class Task <<AbstractClass>> {
+  + interval : float
+  + repetition : int
+  + stop : threading.Event
+  + {final} run()
+  # _prepare()
+  # _before()
+  # {abstract} _do_task()
+  # _after()
+  # _clean()
+}
+class Fax <<ConcreteClass>> {
+  # _do_task()
+}
+class Print <<ConcreteClass>> {
+  # _prepare()
+  # _do_task()
+  # _clean()
+}
+class Scan <<ConcreteClass>> {
+  # _do_task()
+}
+
+Task <|-- Fax
+Task <|-- Print
+Task <|-- Scan
+
+note right of Task
+  <b>run() is the template method, marked @final.</b>
+  _prepare, then (_before, _do_task, _after) as
+  many times as asked, then _clean.
+  _do_task() must be written; the others are
+  hooks with a default.
+end note
+@enduml

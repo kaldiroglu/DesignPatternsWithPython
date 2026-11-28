@@ -1,0 +1,54 @@
+@startuml "Template Method - Export (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — three ways to export a report
+
+package "stage one - copies" {
+  class StandaloneCsvExport {
+    + export(user, report) : Export
+  }
+  class StandaloneHtmlExport {
+    + export(user, report) : Export
+  }
+  note bottom of StandaloneHtmlExport
+    <b>Each format copies the whole algorithm.</b>
+    A fix must be made in every copy.
+  end note
+}
+
+package "stage two - switching" {
+  class SwitchingExporter {
+    + export(user, report, file_format) : Export
+  }
+  enum Format {
+    CSV
+    HTML
+  }
+  SwitchingExporter ..> Format
+  note bottom of SwitchingExporter
+    <b>One algorithm, a match in each step.</b>
+    A new format edits this class.
+  end note
+}
+
+package "stage three - base_class" {
+  abstract class ExportSupport {
+    + {abstract} export(user, report) : Export
+    # _check_permission(user)
+    # _record_audit(user, export, report)
+  }
+  class CsvExport
+  class MarkdownExport
+  ExportSupport <|-- CsvExport
+  ExportSupport <|-- MarkdownExport
+  note bottom of MarkdownExport
+    <b>Shared steps, but each subclass writes the order.</b>
+    This one never calls _record_audit().
+  end note
+}
+
+StandaloneCsvExport -[hidden]right- SwitchingExporter
+SwitchingExporter -[hidden]right- ExportSupport
+@enduml

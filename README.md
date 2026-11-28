@@ -26,6 +26,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Strategy | `pricing` (main example), `sorting`, `freight`, `gof`, `hw` |
 | Behavioral | Command | `account` (main example), `lender`, `ac`, `gof`, `hw` |
 | Behavioral | Iterator | `orgchart` (main example), `file_system`, `robust`, `gof`, `hw` |
+| Behavioral | Template Method | `export` (main example), `task`, `gof`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -85,6 +86,20 @@ tests/iterator/    test_orgchart_problem.py, test_orgchart_solution.py, test_lis
                    test_file_system.py, test_robust.py, test_homework.py, test_runner.py
 ```
 
+For Template Method:
+
+```
+src/dev/kaldiroglu/template_method/
+  __main__.py      the runner
+  export/          domain.py, copies.py, switching.py, base_class.py, solution.py
+  task/            repeated.py
+  gof/             common.py, problem.py, solution.py
+  hw/              call_center.py, onboarding.py, record_file.py
+tests/template_method/
+                   test_export_problem.py, test_export_solution.py, test_task.py,
+                   test_application.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -123,6 +138,15 @@ and `functools.partial` instead of command classes, and its runs print the same 
   `current_item`) as a protocol. Two collections walked side by side are `zip(a, b)`. A
   walk that must fail when its collection changes counts the changes and raises
   `RuntimeError`, as a `dict` does.
+- **The Template Method is an abstract base class.** The pattern is about inheritance, so
+  here, and only here, the parent is an `abc.ABC`. The template method is an ordinary
+  method marked `@typing.final`; a type checker reports a subclass that overrides it,
+  though Python does not stop it when the program runs. The primitive operations are
+  `@abstractmethod`, so a subclass that leaves one out cannot be created. A hook is an
+  ordinary method with a default body. Primitive operations and hooks start with an
+  underscore (`_header`, `_footer`), because subclasses write them and only the template
+  method calls them. The docstrings name the GoF roles: AbstractClass, ConcreteClass,
+  template method, primitive operation, hook.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -149,4 +173,6 @@ uv run python -m dev.kaldiroglu.command          # lists the Command runs
 uv run python -m dev.kaldiroglu.command account-transfer     # runs one of them
 uv run python -m dev.kaldiroglu.iterator         # lists the Iterator runs
 uv run python -m dev.kaldiroglu.iterator orgchart-change-report   # runs one of them
+uv run python -m dev.kaldiroglu.template_method  # lists the Template Method runs
+uv run python -m dev.kaldiroglu.template_method export-audit-logs  # runs one of them
 ```
