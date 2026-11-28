@@ -1,0 +1,38 @@
+@startuml "Iterator - Robust - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Two lists that answer "what if the list changes during a walk?"
+
+abstract class "MutableSequence[T]" as MutableSequence {
+  + {abstract} __getitem__(index) : T
+  + {abstract} __setitem__(index, value)
+  + {abstract} __delitem__(index)
+  + {abstract} __len__() : int
+  + {abstract} insert(index, value)
+}
+
+class "FailFastList[T]" as FailFast {
+  - _items : list[T]
+  - _changes : int
+  + __iter__() : Iterator[T]
+}
+class "CopyOnWriteList[T]" as CopyOnWrite {
+  - _items : tuple[T, ...]
+  + __iter__() : Iterator[T]
+}
+
+MutableSequence <|-- FailFast
+MutableSequence <|-- CopyOnWrite
+FailFast -[hidden]right- CopyOnWrite
+
+note bottom of FailFast
+  <b>Fails.</b> insert and delete count a change;
+  the walk raises RuntimeError on the next step.
+end note
+note bottom of CopyOnWrite
+  <b>Ignores the change.</b> Every change makes
+  a new tuple; a walk reads the one it started with.
+end note
+@enduml

@@ -1,0 +1,55 @@
+@startuml "Iterator - Org Chart (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — three ways to reach everyone in a department
+
+package "stage one - open_lists" {
+  class OpenDepartment {
+    + name : str
+    + add(employee) : Self
+    + add_unit(unit) : Self
+    + members : list[Employee]
+    + units : list[OpenDepartment]
+  }
+  note bottom of OpenDepartment
+    <b>Gives out its internal lists.</b>
+    Every caller, such as payslips(),
+    writes the same recursion, and any
+    caller can change the lists.
+  end note
+}
+
+package "stage two - copying" {
+  class CopyingDepartment {
+    + name : str
+    + add(employee) : Self
+    + add_unit(unit) : Self
+    + everyone() : tuple[Employee, ...]
+  }
+  note bottom of CopyingDepartment
+    <b>Copies everyone into a new tuple.</b>
+    The whole department, on every call,
+    in one order only.
+  end note
+}
+
+package "stage three - callback" {
+  class CallbackDepartment {
+    + name : str
+    + add(employee) : Self
+    + add_unit(unit) : Self
+    + for_each_member(action)
+    + for_each_member_by_level(action)
+  }
+  note bottom of CallbackDepartment
+    <b>Cannot walk two charts side by side.</b>
+    first_difference() copies both
+    charts into lists first.
+  end note
+}
+
+OpenDepartment -[hidden]right- CopyingDepartment
+CopyingDepartment -[hidden]right- CallbackDepartment
+@enduml

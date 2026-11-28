@@ -1,0 +1,66 @@
+@startuml "Iterator - List (GoF) - Class Diagram"
+skinparam nodesep 30
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's own example — Design Patterns, pp. 257-271
+
+package "before the pattern - problem" {
+  class "CursorList[T]" as Cursor {
+    - _cursor : int
+    + first()
+    + next()
+    + is_done() : bool
+    + current_item() : T
+  }
+  note bottom of Cursor
+    <b>The walk's position is in the list.</b>
+    A loop inside a loop moves the same cursor.
+  end note
+}
+
+package "after it - solution and traverser" {
+  abstract class "AbstractList[T]" as Abstract <<Aggregate>> {
+    + {abstract} create_iterator() : Iterator[T]
+    + {abstract} __len__() : int
+    + {abstract} append(item)
+  }
+  class "List[T]" as List <<ConcreteAggregate>>
+  class "ChainList[T]" as Chain <<ConcreteAggregate>>
+  Abstract <|-- List
+  Abstract <|-- Chain
+  List -[hidden]right- Chain
+
+  interface "Iterator[T]" as Iterator <<Iterator>> {
+    + first()
+    + next()
+    + is_done() : bool
+    + current_item() : T
+  }
+  class "ListIterator[T]" as LI <<ConcreteIterator>>
+  class "ReverseListIterator[T]" as RLI <<ConcreteIterator>>
+  class "ChainListIterator[T]" as CLI <<ConcreteIterator>>
+  Iterator <|.. LI
+  Iterator <|.. RLI
+  Iterator <|.. CLI
+  LI -[hidden]right- RLI
+  RLI -[hidden]right- CLI
+
+  abstract class "ListTraverser[T]" as Traverser {
+    + traverse() : bool
+    + {abstract} process_item(item) : bool
+  }
+  class PrintNEmployees
+  Traverser <|-- PrintNEmployees
+  note bottom of PrintNEmployees
+    <b>An internal iterator.</b>
+    The traverser runs the loop;
+    process_item() returns False to stop.
+  end note
+
+  Abstract -[hidden]right- Iterator
+  Iterator -[hidden]right- Traverser
+}
+
+Cursor -[hidden]down- Iterator
+@enduml

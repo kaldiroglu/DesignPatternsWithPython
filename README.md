@@ -25,6 +25,7 @@ example prints the figures the slides quote, and a test checks each of them.
 |---|---|---|
 | Behavioral | Strategy | `pricing` (main example), `sorting`, `freight`, `gof`, `hw` |
 | Behavioral | Command | `account` (main example), `lender`, `ac`, `gof`, `hw` |
+| Behavioral | Iterator | `orgchart` (main example), `file_system`, `robust`, `gof`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -69,6 +70,21 @@ tests/command/     test_account_problem.py, test_account_solution.py, test_accou
                    test_runner.py
 ```
 
+For Iterator:
+
+```
+src/dev/kaldiroglu/iterator/
+  __main__.py      the runner
+  orgchart/        domain.py, open_lists.py, copying.py, callback.py, solution.py,
+                   iterator_classes.py
+  file_system/     storage.py
+  robust/          walk.py
+  gof/             common.py, problem.py, solution.py, traverser.py
+  hw/              composite.py, bom.py, business_days.py, paging.py
+tests/iterator/    test_orgchart_problem.py, test_orgchart_solution.py, test_lists.py,
+                   test_file_system.py, test_robust.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -99,6 +115,14 @@ and `functools.partial` instead of command classes, and its runs print the same 
   A command that must remember what it did to undo it, such as `CloseOut`, is a dataclass
   that is not frozen, with that one field. The docstrings name the GoF roles: Command, ConcreteCommand,
   Invoker, Receiver.
+- **The Iterator is the iterator protocol of the language.** An aggregate's `__iter__` is
+  a generator, and a second order is one more generator method, such as
+  `Department.by_level()`. This is what a Python developer writes. The same walks are also
+  written as classes with `__iter__` and `__next__`, so the position each walk keeps can
+  be seen, and GoF's own example keeps GoF's four operations (`first`, `next`, `is_done`,
+  `current_item`) as a protocol. Two collections walked side by side are `zip(a, b)`. A
+  walk that must fail when its collection changes counts the changes and raises
+  `RuntimeError`, as a `dict` does.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -123,4 +147,6 @@ uv run python -m dev.kaldiroglu.strategy         # lists the Strategy runs
 uv run python -m dev.kaldiroglu.strategy pricing-quote-all   # runs one of them
 uv run python -m dev.kaldiroglu.command          # lists the Command runs
 uv run python -m dev.kaldiroglu.command account-transfer     # runs one of them
+uv run python -m dev.kaldiroglu.iterator         # lists the Iterator runs
+uv run python -m dev.kaldiroglu.iterator orgchart-change-report   # runs one of them
 ```

@@ -1,0 +1,66 @@
+@startuml "Iterator - File System - Class Diagram"
+skinparam nodesep 30
+skinparam linetype polyline
+skinparam class {
+  BackgroundColor<<spacer>> transparent
+  BorderColor<<spacer>> transparent
+  FontColor<<spacer>> transparent
+}
+hide <<spacer>> stereotype
+hide <<spacer>> circle
+skinparam classAttributeIconSize 0
+hide empty members
+title A file system, with a directory iterator
+
+interface Storage {
+  + rename(new_name)
+  + save()
+  + delete()
+  + copy() : Self
+  + move(target)
+}
+class StorageElement {
+  + name : str
+  + parent : Directory | None
+  + is_directory : bool
+}
+class File {
+  a file in a directory
+}
+class ShortCut {
+  a shortcut to an element
+}
+class Alias {
+  an alias of an element
+}
+class Directory <<Aggregate>> {
+  - _elements : list[StorageElement]
+  + add(element)
+  + remove(element)
+  + print_list()
+  + __iter__() : DirectoryIterator
+}
+
+Storage <|.. StorageElement
+StorageElement <|-- File
+StorageElement <|-- ShortCut
+StorageElement <|-- Alias
+StorageElement <|-- Directory
+
+interface "Iterator[StorageElement]" as Iterator {
+  + __iter__()
+  + __next__() : StorageElement
+}
+class DirectoryIterator <<ConcreteIterator>> {
+  - _directory : Directory
+  - _position : int
+}
+Iterator <|.. DirectoryIterator
+Storage -[hidden]right- Iterator
+
+note bottom of DirectoryIterator
+  Walks the directory's own elements,
+  not the files inside its folders.
+  It reads _elements, in the same module.
+end note
+@enduml

@@ -1,0 +1,70 @@
+@startuml "Iterator - Org Chart (Solution) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — a department that gives out iterators
+
+interface "Iterator[Employee]" as Iterator <<Iterator>> {
+  + __iter__() : Iterator[Employee]
+  + __next__() : Employee
+}
+
+class "generator" as Generator <<ConcreteIterator>> {
+  made by __iter__() and by_level()
+}
+class DepthFirstIterator <<ConcreteIterator>> {
+  - _departments : list[Department]
+  - _members : Sequence[Employee]
+  - _position : int
+}
+class LevelOrderIterator <<ConcreteIterator>> {
+  - _waiting : deque[Department]
+  - _members : Sequence[Employee]
+  - _position : int
+}
+
+Iterator <|.. Generator
+Iterator <|.. DepthFirstIterator
+Iterator <|.. LevelOrderIterator
+Generator -[hidden]right- DepthFirstIterator
+DepthFirstIterator -[hidden]right- LevelOrderIterator
+
+class Department <<Aggregate>> {
+  + name : str
+  - _members : list[Employee]
+  - _units : list[Department]
+  + add(employee) : Self
+  + add_unit(unit) : Self
+  + __iter__() : Iterator[Employee]
+  + by_level() : Iterator[Employee]
+}
+
+class "change report" as Report <<functions>> {
+  + first_difference(before, after) : str | None
+  + all_differences(before, after) : list[str]
+}
+
+Department -[hidden]right- Iterator
+Iterator -[hidden]right- Report
+
+note bottom of Department
+  <b>No property for its lists.</b>
+  Each walk is a generator: the
+  caller decides when to move
+  and when to stop.
+end note
+note bottom of Report
+  <b>Two charts side by side.</b>
+  zip(before, after, strict=True)
+  moves two iterators together.
+end note
+note bottom of DepthFirstIterator
+  The same walk as a class,
+  with a stack.
+end note
+note bottom of LevelOrderIterator
+  With a queue:
+  level by level.
+end note
+@enduml
