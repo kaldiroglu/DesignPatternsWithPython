@@ -1,0 +1,47 @@
+@startuml "Visitor - Checkout (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — items accept visitors; each operation is one visitor
+
+abstract class Item <<Element>> {
+  + name : str
+  + price : int
+  + {abstract} accept(visitor: ItemVisitor[R]) : R
+}
+class Book <<ConcreteElement>>
+class Food <<ConcreteElement>>
+class Electronics <<ConcreteElement>>
+class GiftCard <<ConcreteElement>>
+
+abstract class "ItemVisitor[R]" as V <<Visitor>> {
+  + {abstract} visit_book(book) : R
+  + {abstract} visit_food(food) : R
+  + {abstract} visit_electronics(electronics) : R
+  + {abstract} visit_gift_card(gift_card) : R
+}
+class "TaxVisitor" as TaxVisitor <<ConcreteVisitor>>
+class "ShippingVisitor" as ShippingVisitor <<ConcreteVisitor>>
+class "ReceiptLineVisitor" as ReceiptLineVisitor <<ConcreteVisitor>>
+
+class Checkout <<ObjectStructure>> {
+  + total(visitor: ItemVisitor[int]) : int
+  + lines(visitor: ItemVisitor[str]) : list[str]
+}
+
+Item <|-- Book
+Item <|-- Food
+Item <|-- Electronics
+Item <|-- GiftCard
+V <|-- TaxVisitor
+V <|-- ShippingVisitor
+V <|-- ReceiptLineVisitor
+Checkout o-right-> "*" Item
+Item .right.> V : accept calls\nvisit_book(self) ...
+
+note bottom of V
+  <b>A new item kind is a new abstract method.</b>
+  A visitor that does not write it
+  cannot be created: TypeError.
+end note
+@enduml

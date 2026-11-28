@@ -1,0 +1,46 @@
+@startuml "Visitor - Checkout (Problem) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — tax for every kind of item, three ways
+
+package "stage one - methods" {
+  abstract class "methods.Item" as MI {
+    + name : str
+    + price : int
+    + {abstract} tax : int
+    + {abstract} shipping_cost : int
+    + {abstract} receipt_line : str
+  }
+  note bottom of MI
+    <b>Every item computes everything.</b>
+    A new operation edits every item class.
+  end note
+}
+
+package "stage two - dispatch" {
+  class "tax_of(item: Item)" as TD <<singledispatch>> {
+    + register(Book)
+    + register(Food)
+    + register(Electronics)
+  }
+  note bottom of TD
+    <b>Chosen by the type when the program runs.</b>
+    A gift card has no registration:
+    the fallback taxes it at 20%.
+  end note
+}
+
+package "stage three - type_tests" {
+  class "tax_of(item: Item)" as TT <<function>> {
+    if isinstance ... else standard rate
+  }
+  note bottom of TT
+    <b>The else branch takes any new kind.</b>
+    A gift card is taxed 20%, shipped at 10.
+  end note
+}
+
+MI -[hidden]right- TD
+TD -[hidden]right- TT
+@enduml

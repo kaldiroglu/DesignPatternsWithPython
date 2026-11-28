@@ -1,0 +1,34 @@
+@startuml "Visitor - Folder Tree (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A folder tree that walks itself
+
+abstract class Entry <<Element>> {
+  + name : str
+  + {abstract} accept(visitor: EntryVisitor)
+}
+class FileEntry <<frozen dataclass>> {
+  + size : int
+}
+class Folder <<frozen dataclass>> {
+  + children : tuple[Entry, ...]
+}
+abstract class EntryVisitor <<Visitor>> {
+  + {abstract} visit_file(file)
+  + {abstract} enter_folder(folder)
+  + {abstract} leave_folder(folder)
+}
+class ListingVisitor <<ConcreteVisitor>>
+class SizeVisitor <<ConcreteVisitor>>
+
+Entry <|-- FileEntry
+Entry <|-- Folder
+EntryVisitor <|-- ListingVisitor
+EntryVisitor <|-- SizeVisitor
+
+note bottom of Folder
+  accept visits the folder, then
+  passes the visitor to each child.
+end note
+@enduml

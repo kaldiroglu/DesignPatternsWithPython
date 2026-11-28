@@ -1,0 +1,31 @@
+@startuml "Visitor - Interpreter Rules - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Interpreter — one class per grammar rule
+
+abstract class Rule <<AbstractExpression>> {
+  + {abstract} interpret(product: Product) : bool
+  + {abstract} __str__() : str
+  + __and__(other) : And
+  + __or__(other) : Or
+  + __invert__() : Not
+}
+class CategoryIs <<TerminalExpression>>
+class PriceBelow <<TerminalExpression>>
+class And <<NonterminalExpression>>
+class Or <<NonterminalExpression>>
+class Not <<NonterminalExpression>>
+class Product <<Context>> {
+  + name : str
+  + category : str
+  + price : int
+}
+
+Rule <|-- CategoryIs
+Rule <|-- PriceBelow
+Rule <|-- And
+Rule <|-- Or
+Rule <|-- Not
+Rule .right.> Product : interprets against
+@enduml

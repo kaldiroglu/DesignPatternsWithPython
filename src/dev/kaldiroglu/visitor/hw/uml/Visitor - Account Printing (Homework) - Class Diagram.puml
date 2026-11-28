@@ -1,0 +1,31 @@
+@startuml "Visitor - Account Printing (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Each printer is a visitor that is given its output
+
+abstract class Account <<Element>> {
+  + owner : str
+  + {abstract} accept(visitor: AccountVisitor)
+}
+class CheckingAccount <<frozen dataclass>>
+class SavingsAccount <<frozen dataclass>>
+class LoanAccount <<frozen dataclass>>
+abstract class AccountVisitor <<Visitor>> {
+  + {abstract} visit_checking(account)
+  + {abstract} visit_savings(account)
+  + {abstract} visit_loan(account)
+}
+class TextPrinter <<ConcreteVisitor>> {
+  - _out : TextIO
+}
+class HtmlPrinter <<ConcreteVisitor>> {
+  - _out : TextIO
+}
+
+Account <|-- CheckingAccount
+Account <|-- SavingsAccount
+Account <|-- LoanAccount
+AccountVisitor <|-- TextPrinter
+AccountVisitor <|-- HtmlPrinter
+@enduml

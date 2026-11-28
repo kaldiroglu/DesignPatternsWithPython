@@ -1,0 +1,45 @@
+@startuml "Visitor - Compiler (GoF) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's motivation — Design Patterns, pp. 331-344
+
+abstract class Node <<Element>> {
+  + {abstract} accept(visitor: NodeVisitor)
+}
+class AssignmentNode <<ConcreteElement>>
+class VariableRefNode <<ConcreteElement>>
+class ConstantNode <<ConcreteElement>>
+class AddNode <<ConcreteElement>>
+
+abstract class NodeVisitor <<Visitor>> {
+  + {abstract} visit_assignment(node)
+  + {abstract} visit_variable_ref(node)
+  + {abstract} visit_constant(node)
+  + {abstract} visit_add(node)
+}
+class TypeCheckingVisitor <<ConcreteVisitor>> {
+  + errors : list[str]
+}
+class CodeGeneratingVisitor <<ConcreteVisitor>> {
+  + code : list[str]
+}
+class PrettyPrintingVisitor <<ConcreteVisitor>> {
+  + text : str
+}
+
+Node <|-- AssignmentNode
+Node <|-- VariableRefNode
+Node <|-- ConstantNode
+Node <|-- AddNode
+NodeVisitor <|-- TypeCheckingVisitor
+NodeVisitor <|-- CodeGeneratingVisitor
+NodeVisitor <|-- PrettyPrintingVisitor
+Node .right.> NodeVisitor : accept calls\nvisit_...(self)
+
+note top of Node
+  Before the pattern, every node had
+  type_check, generate_code and
+  pretty_print. See gof/problem.py.
+end note
+@enduml

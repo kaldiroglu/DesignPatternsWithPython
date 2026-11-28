@@ -1,0 +1,38 @@
+@startuml "Visitor - File - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Files: checks in a function, then in a visitor
+
+package "problem" {
+  class "operate(files)" as Operate <<function>>
+  note bottom of Operate
+    <b>isinstance and cast</b>
+    for each kind of file.
+  end note
+}
+
+package "solution" {
+  abstract class File <<Element>> {
+    + name : str
+    + {abstract} accept(visitor: Visitor) : bool
+  }
+  class TextFile <<ConcreteElement>>
+  class XMLFile <<ConcreteElement>>
+  abstract class Visitor <<Visitor>> {
+    + {abstract} visit_text_file(file) : bool
+    + {abstract} visit_xml_file(file) : bool
+  }
+  class FileVisitor <<ConcreteVisitor>>
+  class AccessVisitor <<ConcreteVisitor>> {
+    + admin : bool
+  }
+  File <|-- TextFile
+  File <|-- XMLFile
+  Visitor <|-- FileVisitor
+  Visitor <|-- AccessVisitor
+  File .right.> Visitor
+}
+
+File -[hidden]right- Operate
+@enduml

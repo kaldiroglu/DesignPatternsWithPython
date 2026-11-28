@@ -1,0 +1,31 @@
+@startuml "Visitor - Expression (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title An expression tree with three operations
+
+abstract class Expr <<Element>> {
+  + {abstract} accept(visitor: ExprVisitor[R]) : R
+}
+class Num <<frozen dataclass>>
+class Add <<frozen dataclass>>
+class Mul <<frozen dataclass>>
+class Neg <<frozen dataclass>>
+abstract class "ExprVisitor[R]" as ExprVisitor <<Visitor>> {
+  + {abstract} visit_num(num) : R
+  + {abstract} visit_add(add) : R
+  + {abstract} visit_mul(mul) : R
+  + {abstract} visit_neg(neg) : R
+}
+class Evaluator <<ConcreteVisitor>>
+class Printer <<ConcreteVisitor>>
+class DepthCounter <<ConcreteVisitor>>
+
+Expr <|-- Num
+Expr <|-- Add
+Expr <|-- Mul
+Expr <|-- Neg
+ExprVisitor <|-- Evaluator
+ExprVisitor <|-- Printer
+ExprVisitor <|-- DepthCounter
+@enduml

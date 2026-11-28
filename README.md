@@ -29,6 +29,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Template Method | `export` (main example), `task`, `gof`, `hw` |
 | Behavioral | State | `order` (main example), `door`, `person`, `gof`, `hw` |
 | Behavioral | Observer | `price` (main example), `gof`, `publisher`, `payment`, `hw` |
+| Behavioral | Visitor, with Interpreter as a section of it | `checkout` (main example), `gof`, `file`, `factory`, `interpreter`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -132,6 +133,23 @@ tests/observer/    test_price_problem.py, test_price_solution.py, test_clock_tim
                    test_publisher.py, test_invoice.py, test_homework.py, test_runner.py
 ```
 
+For Visitor:
+
+```
+src/dev/kaldiroglu/visitor/
+  __main__.py      the runner
+  checkout/        common.py, methods.py, dispatch.py, type_tests.py, solution.py,
+                   matching.py
+  gof/             problem.py, solution.py
+  file/            problem.py, solution.py
+  factory/         company.py
+  interpreter/     rules.py
+  hw/              account_print.py, file_tree.py, expression.py
+tests/visitor/     test_checkout_problem.py, test_checkout_solution.py,
+                   test_checkout_errors.py, test_compiler.py, test_file.py,
+                   test_health_visitor.py, test_rules.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -204,6 +222,20 @@ and `functools.partial` instead of command classes, and its runs print the same 
   `update(changed)`. Readers that poll are `threading.Thread` subclasses that wait on a
   `threading.Event`, so they stop at once when asked. The docstrings name the GoF roles:
   Subject, ConcreteSubject, Observer, ConcreteObserver.
+- **The Visitor is an abstract base class with one abstract method per element class.**
+  Python cannot give several methods one name and choose by the type of the argument, so
+  the methods are named after their element: `visit_book`, `visit_food`, as in GoF's own
+  sample code. Each element's `accept` calls its own method, `visitor.visit_book(self)`:
+  that is double dispatch. A visitor is generic in its result, `class ItemVisitor[R](ABC)`,
+  and `accept[R]` returns what the visitor returns. The visitors inherit from the base
+  class, so a visitor that misses a visit method cannot be created: Python raises
+  `TypeError`. The elements are frozen dataclasses. The same check without the pattern is
+  a `type` alias for a union of dataclasses and a `match` that ends in
+  `case _: assert_never(item)`, which a type checker reports when a case is missing.
+  Interpreter's rules are frozen dataclasses with `interpret`, and `&`, `|` and `~` build
+  `And`, `Or` and `Not`. The docstrings name the GoF roles: Visitor, ConcreteVisitor,
+  Element, ConcreteElement, ObjectStructure; and for Interpreter AbstractExpression,
+  TerminalExpression, NonterminalExpression, Context.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -215,13 +247,15 @@ and `functools.partial` instead of command classes, and its runs print the same 
   float.
 - **Runs.** Each run is a plain function in its stage module, and the pattern's
   `__main__.py` registers it under a kebab-case name, such as `pricing-quote-all`.
-- No third-party packages at run time; pytest for the tests.
+- No third-party packages at run time; pytest for the tests. mypy is a development
+  dependency too: the Visitor tests run it on small modules to show the errors a missing
+  case causes.
 
 ## Run it with
 
 ```bash
 cd "Design Patterns with Python"
-uv sync                                          # creates .venv with Python 3.14 and pytest
+uv sync                                          # creates .venv with Python 3.14, pytest and mypy
 uv run pytest                                    # every test
 uv run pytest tests/strategy                     # one pattern
 uv run python -m dev.kaldiroglu.strategy         # lists the Strategy runs
@@ -236,4 +270,6 @@ uv run python -m dev.kaldiroglu.state            # lists the State runs
 uv run python -m dev.kaldiroglu.state order-side-by-side          # runs one of them
 uv run python -m dev.kaldiroglu.observer         # lists the Observer runs
 uv run python -m dev.kaldiroglu.observer price-two-ways           # runs one of them
+uv run python -m dev.kaldiroglu.visitor          # lists the Visitor runs
+uv run python -m dev.kaldiroglu.visitor checkout-problem-stage-two # runs one of them
 ```

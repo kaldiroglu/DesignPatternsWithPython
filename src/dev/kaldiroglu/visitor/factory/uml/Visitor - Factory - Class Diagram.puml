@@ -1,0 +1,41 @@
+@startuml "Visitor - Factory - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A health check for every employee, and for the boss
+
+class Employee <<ConcreteElement>> {
+  + accept(visitor: Visitor)
+}
+class Engineer
+class Secretary
+class Manager
+class Director
+class Boss <<ConcreteElement>> {
+  + accept(visitor: Visitor)
+}
+abstract class Visitor <<Visitor>> {
+  + {abstract} visit_employee(employee)
+  + {abstract} visit_boss(boss)
+}
+class HealthVisitor <<ConcreteVisitor>>
+class Company <<ObjectStructure>> {
+  + accept(visitor: Visitor)
+}
+
+Employee <|-- Engineer
+Employee <|-- Secretary
+Employee <|-- Manager
+Manager <|-- Director
+Visitor <|-- HealthVisitor
+Company o-right-> "*" Employee
+
+note bottom of Boss
+  Not an Employee: a visitor can
+  visit classes with no common parent.
+end note
+note bottom of HealthVisitor
+  One visit_employee for five classes,
+  so it tests isinstance(employee, Manager).
+end note
+@enduml
