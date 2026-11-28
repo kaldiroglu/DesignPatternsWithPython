@@ -1,0 +1,85 @@
+@startuml "Command - Account (Solution) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — each request to the bank is an object the teller keeps
+
+class Teller <<Invoker>> {
+  - _done : list[Transaction]
+  - _undone : list[Transaction]
+  + perform(transaction)
+  + undo()
+  + redo()
+  + journal : list[str]
+}
+
+class StandingOrders {
+  - _tonight : deque[Transaction]
+  + schedule(transaction)
+  + run_through(teller)
+  + __len__() : int
+}
+
+interface Transaction <<Command>> {
+  + execute()
+  + undo()
+  + description : str
+}
+
+class Deposit <<ConcreteCommand>> {
+  + account : Account
+  + amount : Money
+}
+class Withdraw <<ConcreteCommand>> {
+  + account : Account
+  + amount : Money
+}
+class CloseOut <<ConcreteCommand>> {
+  + account : Account
+  + taken : Money
+}
+class Transfer <<ConcreteCommand>> {
+  + source : Account
+  + target : Account
+  + amount : Money
+  + steps : tuple[Transaction, ...]
+}
+
+class Account <<Receiver>> {
+  + balance : Money
+  + deposit(amount)
+  + withdraw(amount)
+}
+
+Teller o--> "*" Transaction
+StandingOrders o--> "*" Transaction
+Transaction <|.. Deposit
+Transaction <|.. Withdraw
+Transaction <|.. CloseOut
+Transaction <|.. Transfer
+Deposit -[hidden]right- Withdraw
+Withdraw -[hidden]right- CloseOut
+CloseOut -[hidden]right- Transfer
+Deposit --> Account
+Withdraw --> Account
+CloseOut --> Account
+
+note right of Teller
+  <b>No match, no case, no operation named.</b>
+  Undo takes the last transaction off the
+  stack and asks it to undo itself.
+end note
+
+note bottom of CloseOut
+  <b>Remembers what it took.</b>
+  The request had no amount;
+  undo needs the one it found.
+end note
+
+note right of Transfer
+  <b>One object on the history.</b>
+  A withdrawal and a deposit,
+  undone together, in reverse.
+end note
+@enduml

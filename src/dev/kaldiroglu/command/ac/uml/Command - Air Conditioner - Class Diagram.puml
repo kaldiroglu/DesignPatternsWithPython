@@ -1,0 +1,67 @@
+@startuml "Command - Air Conditioner - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A switch with four buttons
+
+class Person <<Client>> {
+  + switch : ACSwitch
+  + action()
+}
+class ACSwitch <<Invoker>> {
+  - _ac : AirConditioner
+  + turn_on(temperature : int)
+  + turn_off()
+  + turn_on_heater(temperature : int)
+  + turn_on_cooler(temperature : int)
+  - _press(command)
+}
+interface Command {
+  + execute()
+  + undo()
+  + redo()
+}
+class TurnOnCommand {
+  + ac : AirConditioner
+  + temperature : Temperature
+}
+class TurnOffCommand {
+  + ac : AirConditioner
+}
+class HeatCommand {
+  + ac : AirConditioner
+  + temperature : Temperature
+}
+class CoolCommand {
+  + ac : AirConditioner
+  + temperature : Temperature
+}
+class AirConditioner <<Receiver>> {
+  + turn_on(target : Temperature)
+  + turn_off()
+  + turn_on_heater(target : Temperature)
+  + turn_on_cooler(target : Temperature)
+}
+
+Person --> ACSwitch
+ACSwitch ..> Command : makes and runs
+Command <|.. TurnOnCommand
+Command <|.. TurnOffCommand
+Command <|.. HeatCommand
+Command <|.. CoolCommand
+TurnOnCommand -[hidden]right- TurnOffCommand
+TurnOffCommand -[hidden]right- HeatCommand
+HeatCommand -[hidden]right- CoolCommand
+TurnOnCommand --> AirConditioner
+TurnOffCommand --> AirConditioner
+HeatCommand --> AirConditioner
+CoolCommand --> AirConditioner
+
+note right of Command
+  undo() and redo() are declared and
+  not yet written: each command holds
+  the temperature it asks for, not the
+  temperature it replaced.
+end note
+@enduml

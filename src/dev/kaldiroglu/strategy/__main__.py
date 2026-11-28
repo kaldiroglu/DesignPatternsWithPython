@@ -99,9 +99,10 @@ RUNS: dict[str, Callable[[], None]] = {
 
 def _list_runs() -> None:
     print("Runs, one per line: python -m dev.kaldiroglu.strategy <run-name>")
+    width = max(map(len, RUNS))
     for name, run in RUNS.items():
         summary = (run.__doc__ or "").strip().splitlines()[0]
-        print(f"  {name:<30} {summary}")
+        print(f"  {name:<{width}} {summary}")
 
 
 def main(arguments: list[str] | None = None) -> int:

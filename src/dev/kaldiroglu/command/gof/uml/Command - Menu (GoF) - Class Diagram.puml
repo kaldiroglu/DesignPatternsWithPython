@@ -1,0 +1,95 @@
+@startuml "Command - Menu (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor<<spacer>> transparent
+  BorderColor<<spacer>> transparent
+  FontColor<<spacer>> transparent
+}
+hide <<spacer>> stereotype
+hide <<spacer>> circle
+hide empty members
+title GoF's own example — Design Patterns, pp. 233-242
+
+package "before the pattern" {
+  class "problem.MenuItem" as Naive {
+    + label : str
+    - _application : Application
+    + clicked()
+  }
+  note bottom of Naive
+    The toolkit's menu item imports the
+    application and matches on its label.
+    <b>Every new menu entry edits the toolkit.</b>
+  end note
+}
+
+class Menu <<toolkit>> {
+  + add(item) : Menu
+  + click(label)
+  + labels : list[str]
+}
+class MenuItem <<Invoker, toolkit>> {
+  + label : str
+  + command : Command
+  + clicked()
+}
+interface Command <<Command, toolkit>> {
+  + execute()
+}
+class MacroCommand <<ConcreteCommand, toolkit>> {
+  + add(command) : MacroCommand
+  + remove(command)
+}
+class "SimpleCommand[R]" as Simple <<ConcreteCommand, toolkit>> {
+  + receiver : R
+  + action : Callable[[R], object]
+}
+class PasteCommand <<ConcreteCommand>> {
+  + document : Document
+}
+class OpenCommand <<ConcreteCommand>> {
+  + application : Application
+  + ask_user : Callable[[], str | None]
+}
+class Document <<Receiver>> {
+  + open()
+  + copy()
+  + paste()
+}
+class Application <<Receiver>> {
+  + add(document)
+  + current : Document
+}
+
+Naive -[hidden]right- Menu
+Menu o-right-> "*" MenuItem
+MenuItem o-[norank]-> "command" Command
+MenuItem -[hidden]right- Command
+Command <|.. MacroCommand
+Command <|.. Simple
+Command <|.. PasteCommand
+Command <|.. OpenCommand
+MacroCommand -[hidden]right- Simple
+class " " as Spacer <<spacer>>
+Command -[hidden]- Spacer
+Simple -[hidden]right- Spacer
+Spacer -[hidden]right- PasteCommand
+PasteCommand -[hidden]right- OpenCommand
+MacroCommand o-[norank]-> "*" Command
+PasteCommand --> Document
+OpenCommand --> Application
+
+note bottom of Simple
+  GoF's SimpleCommand: a receiver
+  and an action. Document.paste is a
+  plain function of the receiver, so
+  no PasteCommand class is needed.
+end note
+
+note bottom of MenuItem
+  <<toolkit>> classes are in toolkit.py,
+  which imports nothing from the application.
+end note
+@enduml

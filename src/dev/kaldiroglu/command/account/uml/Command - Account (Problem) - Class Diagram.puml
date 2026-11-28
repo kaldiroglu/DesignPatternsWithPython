@@ -1,0 +1,80 @@
+@startuml "Command - Account (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — three designs for the teller's Undo button
+
+package "stage one - the account remembers its last move" {
+  class OneStepAccount {
+    + owner : str
+    - _balance : Money
+    - _last_kind : str
+    - _last_amount : Money
+    + balance : Money
+    + deposit(amount)
+    + withdraw(amount)
+    + undo()
+  }
+  note bottom of OneStepAccount
+    <b>One step only.</b> A second undo finds nothing.
+    Two of its four attributes are bookkeeping
+    for a screen.
+  end note
+}
+
+package "stage two - the account keeps a history" {
+  class HistoryAccount {
+    - _done : list[_Entry]
+    - _undone : list[_Entry]
+    + balance : Money
+    + deposit(amount)
+    + withdraw(amount)
+    + undo()
+    + redo()
+    + journal : list[str]
+    + can_undo : bool
+    + can_redo : bool
+  }
+  note bottom of HistoryAccount
+    <b>Undo, redo and a journal, all on the account.</b>
+    Eight public members, three of them banking.
+    Each operation lives in three places.
+  end note
+}
+
+package "stage three - the history moves to the teller" {
+  class Teller {
+    - _done : list[_Entry]
+    - _undone : list[_Entry]
+    + deposit(account, amount)
+    + withdraw(account, amount)
+    + transfer(source, target, amount)
+    + undo()
+    + redo()
+    + journal : list[str]
+  }
+  class Account {
+    + owner : str
+    + balance : Money
+    + deposit(amount)
+    + withdraw(amount)
+  }
+  enum Kind <<StrEnum>> {
+    DEPOSIT
+    WITHDRAW
+  }
+  Teller ..> Account
+  Teller ..> Kind
+  note bottom of Teller
+    <b>The account is clean again.</b> The teller
+    matches on a kind to undo and to redo.
+    transfer() reuses withdraw() and deposit(),
+    records two entries, and one undo takes
+    back only the deposit.
+  end note
+}
+
+OneStepAccount -[hidden]right- HistoryAccount
+HistoryAccount -[hidden]right- Teller
+@enduml

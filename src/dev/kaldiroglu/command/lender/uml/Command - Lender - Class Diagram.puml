@@ -1,0 +1,59 @@
+@startuml "Command - Lender - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The lender, from a direct call to a command
+
+package "problem1" {
+  class "Lender" as L1 {
+    + lend(borrower : Borrower, money : int)
+  }
+  class "Borrower" as B1 {
+    + borrow(money : int)
+  }
+  L1 --> B1
+  note bottom of B1
+    Knows the class and the method.
+  end note
+}
+
+package "problem2" {
+  class "Lender" as L2 {
+    + lend(borrower : Borrower, money : int)
+  }
+  interface "Borrower" as B2 {
+    + borrow(money : int)
+  }
+  class ConcreteBorrower1
+  class ConcreteBorrower2
+  L2 --> B2
+  B2 <|.. ConcreteBorrower1
+  B2 <|.. ConcreteBorrower2
+  note bottom of ConcreteBorrower2
+    Strategy: the object is hidden,
+    the method still says "borrow".
+  end note
+}
+
+package "pattern" {
+  class "Lender" as L3 {
+    + lend(command : Command, money : int)
+  }
+  interface Command {
+    + execute(money : int)
+  }
+  class "Borrower" as B3
+  class TaxOffice
+  L3 --> Command
+  Command <|.. B3
+  Command <|.. TaxOffice
+  note bottom of TaxOffice
+    Command: neither the object nor
+    what it does with the money.
+  end note
+}
+
+L1 -[hidden]right- L2
+L2 -[hidden]right- L3
+@enduml

@@ -24,6 +24,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Family | Pattern | Examples |
 |---|---|---|
 | Behavioral | Strategy | `pricing` (main example), `sorting`, `freight`, `gof`, `hw` |
+| Behavioral | Command | `account` (main example), `lender`, `ac`, `gof`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -52,6 +53,25 @@ tests/strategy/    test_pricing_problem.py, test_pricing_solution.py, test_sorti
                    test_freight.py, test_compositor.py, test_homework.py, test_runner.py
 ```
 
+For Command:
+
+```
+src/dev/kaldiroglu/command/
+  __main__.py      the runner
+  account/         domain.py, last_move.py, history.py, teller.py, solution.py,
+                   standing_orders.py, functions.py
+  lender/          problem1.py, problem2.py, pattern.py, functions.py
+  ac/              domain.py, solution.py, functions.py
+  gof/             common.py, problem.py, toolkit.py, solution.py
+  hw/              remote.py, kitchen.py, macro.py
+tests/command/     test_account_problem.py, test_account_solution.py, test_account_functions.py,
+                   test_menu.py, test_lender.py, test_air_conditioner.py, test_homework.py,
+                   test_runner.py
+```
+
+A module named `functions.py` builds the example's requests from plain functions, closures
+and `functools.partial` instead of command classes, and its runs print the same lines.
+
 - `dev` and `dev/kaldiroglu` are namespace packages: they have no `__init__.py`. Each
   pattern package and each example package has one, with a short docstring.
 - One module holds one stage of an example, with all the classes that stage needs. A
@@ -74,6 +94,11 @@ tests/strategy/    test_pricing_problem.py, test_pricing_solution.py, test_sorti
 - **Values are frozen dataclasses.** A strategy with parameters, such as `PercentageOff`,
   is a frozen dataclass too. A context is a plain dataclass whose strategy is a public
   field: `till.rule = PercentageOff.student()`.
+- **The Command type is a `typing.Protocol` as well.** Most concrete commands are frozen
+  dataclasses that hold their receiver and their arguments, so `execute()` takes nothing.
+  A command that must remember what it did to undo it, such as `CloseOut`, is a dataclass
+  that is not frozen, with that one field. The docstrings name the GoF roles: Command, ConcreteCommand,
+  Invoker, Receiver.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -96,4 +121,6 @@ uv run pytest                                    # every test
 uv run pytest tests/strategy                     # one pattern
 uv run python -m dev.kaldiroglu.strategy         # lists the Strategy runs
 uv run python -m dev.kaldiroglu.strategy pricing-quote-all   # runs one of them
+uv run python -m dev.kaldiroglu.command          # lists the Command runs
+uv run python -m dev.kaldiroglu.command account-transfer     # runs one of them
 ```
