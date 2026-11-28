@@ -1,0 +1,51 @@
+@startuml "State - TCP Connection (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's own example — Design Patterns, pp. 305-313
+
+package "problem - before the pattern" {
+  class "TCPConnection" as P {
+    - _state : _State
+    + active_open()
+    + passive_open()
+    + send(data)
+    + acknowledge()
+    + close()
+  }
+  note bottom of P
+    <b>Every request is a match</b>
+    <b>over the three states.</b>
+  end note
+}
+
+package "solution - after it" {
+  class TCPConnection <<Context>> {
+    - _state : TCPState
+    - _change_state(next_state)
+  }
+  abstract class TCPState <<State>> {
+    + {abstract} name : str
+    + active_open(connection)
+    + passive_open(connection)
+    + send(connection, data)
+    + acknowledge(connection)
+    + close(connection)
+    # _change_state(connection, next_state)
+  }
+  class TCPClosed <<ConcreteState>>
+  class TCPListen <<ConcreteState>>
+  class TCPEstablished <<ConcreteState>>
+  note bottom of TCPListen
+    One shared object of each state:
+    CLOSED, LISTEN, ESTABLISHED.
+  end note
+}
+
+TCPConnection o--> TCPState
+TCPState <|-- TCPClosed
+TCPState <|-- TCPListen
+TCPState <|-- TCPEstablished
+P -[hidden]right- TCPConnection
+@enduml

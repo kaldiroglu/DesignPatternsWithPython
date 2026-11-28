@@ -1,0 +1,31 @@
+@startuml "State - Document Workflow (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A central table decides the next status
+
+class Document <<Context>> {
+  + status : Status
+  + apply(action)
+}
+class Workflow {
+  - _next : dict[tuple[Status, Action], Status]
+  + after(status, action) : Status | None
+}
+enum Status {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+enum Action {
+  SUBMIT
+  APPROVE
+  REJECT
+  ARCHIVE
+}
+
+Document -right-> Workflow
+Document --> Status
+Workflow ..> Action
+@enduml

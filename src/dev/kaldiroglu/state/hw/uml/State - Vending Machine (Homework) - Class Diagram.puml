@@ -1,0 +1,27 @@
+@startuml "State - Vending Machine (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Three states; a sold-out machine returns the coin
+
+class VendingMachine <<Context>> {
+  + stock : int
+  + state : str
+  + insert_coin()
+  + press_button()
+  + refill(drinks)
+}
+abstract class VendingState <<State>> {
+  + {abstract} insert_coin(machine) : VendingState
+  + {abstract} press_button(machine) : VendingState
+  + refilled(machine) : VendingState
+}
+class WaitingForCoin <<ConcreteState>>
+class HasCoin <<ConcreteState>>
+class SoldOut <<ConcreteState>>
+
+VendingMachine o-right-> VendingState
+VendingState <|-- WaitingForCoin
+VendingState <|-- HasCoin
+VendingState <|-- SoldOut
+@enduml

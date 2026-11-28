@@ -1,0 +1,60 @@
+@startuml "State - Door - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A door: who changes its state?
+
+package "problem" {
+  class "Door" as D0 {
+    + is_open : bool
+    + open()
+    + close()
+  }
+}
+
+package "pattern1 - the states decide" {
+  class "Door" as D1 <<Context>> {
+    - _open_state : OpenDoor
+    - _closed_state : ClosedDoor
+    - _state : DoorState
+    - _change_state(state)
+  }
+  interface "DoorState" as S1 <<State>>
+  class "OpenDoor" as O1
+  class "ClosedDoor" as C1
+  S1 <|.. O1
+  S1 <|.. C1
+}
+
+package "pattern2 - a manager decides" {
+  class "Door" as D2 <<Context>> {
+    - _state : DoorState
+  }
+  class DoorStateManager {
+    + initial : DoorState
+    + next(state, request) : DoorState
+  }
+  enum Request {
+    OPEN
+    CLOSE
+  }
+  interface "DoorState" as S2 <<State>>
+  class "OpenDoor" as O2
+  class "ClosedDoor" as C2
+  S2 <|.. O2
+  S2 <|.. C2
+  note bottom of DoorStateManager
+    <b>The table is a dict.</b>
+    (state, request) -> next state
+  end note
+}
+
+D1 o--> S1
+O1 .[norank].> C1 : knows
+C1 .[norank].> O1 : knows
+D2 o--> S2
+D2 --> DoorStateManager
+DoorStateManager .[norank].> Request
+D0 -[hidden]right- D1
+D1 -[hidden]right- D2
+@enduml

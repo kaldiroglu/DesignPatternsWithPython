@@ -1,0 +1,53 @@
+@startuml "State - Order (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — an order that passes each request to its state
+
+class Order <<Context>> {
+  + state : OrderState
+  + events : tuple[str, ...]
+  + pay()
+  + ship(tracking_number)
+  + fail_delivery()
+  + deliver()
+  + cancel()
+}
+
+class OrderState <<State>> {
+  + name : str
+  + pay(order) : OrderState
+  + ship(order, tracking_number) : OrderState
+  + fail_delivery(order) : OrderState
+  + deliver(order) : OrderState
+  + cancel(order) : OrderState
+}
+
+class Placed <<ConcreteState>>
+class Paid <<ConcreteState>>
+class Shipped <<ConcreteState>> {
+  + tracking_number : str
+  + failed_attempts : int
+}
+class Delivered <<ConcreteState>>
+class Cancelled <<ConcreteState>>
+
+Order o-right-> OrderState
+OrderState <|-- Placed
+OrderState <|-- Paid
+OrderState <|-- Shipped
+OrderState <|-- Delivered
+OrderState <|-- Cancelled
+
+note right of OrderState
+  <b>Each request returns the next state.</b>
+  By default every request is refused;
+  a state overrides only what it allows.
+end note
+
+note bottom of Shipped
+  <b>Its data belongs to this shipment.</b>
+  A frozen dataclass: a new shipment
+  starts at zero attempts.
+end note
+@enduml

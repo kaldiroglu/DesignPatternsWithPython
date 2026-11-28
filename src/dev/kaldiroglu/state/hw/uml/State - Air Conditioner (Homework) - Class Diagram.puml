@@ -1,0 +1,37 @@
+@startuml "State - Air Conditioner (Homework) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The running states share one rule
+
+class AirConditioner <<Context>> {
+  + target : int
+  + room : int
+  + state : str
+  + power_on()
+  + power_off()
+}
+class AcState <<State>> {
+  + power_on(ac) : AcState
+  + power_off(ac) : AcState
+  + changed(ac) : AcState
+}
+class Off <<ConcreteState>>
+class Idle <<ConcreteState>>
+class Cooling <<ConcreteState>>
+class Heating <<ConcreteState>>
+class "running(ac)" as running <<function>>
+
+AirConditioner o--> AcState
+AcState <|-- Off
+AcState <|-- Idle
+AcState <|-- Cooling
+AcState <|-- Heating
+AcState .right.> running
+
+note bottom of running
+  <b>The one "which state now?" rule.</b>
+  Cooling, heating or idle,
+  from the room and the target.
+end note
+@enduml

@@ -1,0 +1,30 @@
+@startuml "State - Person - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A person: the caller changes the state
+
+class Person <<Context>> {
+  + emotional_state : EmotionalState
+  + say_hello() : str
+  + say_goodbye() : str
+}
+
+interface EmotionalState <<State>> {
+  + say_hello() : str
+  + say_goodbye() : str
+}
+
+class HappyState <<ConcreteState>>
+class SadState <<ConcreteState>>
+
+Person o-right-> EmotionalState
+EmotionalState <|.. HappyState
+EmotionalState <|.. SadState
+
+note left of Person
+  <b>The caller sets the state.</b>
+  person.emotional_state = SadState()
+  The states never change it.
+end note
+@enduml

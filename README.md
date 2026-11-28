@@ -27,6 +27,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Command | `account` (main example), `lender`, `ac`, `gof`, `hw` |
 | Behavioral | Iterator | `orgchart` (main example), `file_system`, `robust`, `gof`, `hw` |
 | Behavioral | Template Method | `export` (main example), `task`, `gof`, `hw` |
+| Behavioral | State | `order` (main example), `door`, `person`, `gof`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -100,6 +101,22 @@ tests/template_method/
                    test_application.py, test_homework.py, test_runner.py
 ```
 
+For State:
+
+```
+src/dev/kaldiroglu/state/
+  __main__.py      the runner
+  order/           common.py, flags.py, switching.py, enum_states.py, solution.py,
+                   transition_table.py
+  door/            common.py, problem.py, pattern1.py, pattern2.py
+  person/          emotions.py
+  gof/             common.py, problem.py, solution.py
+  hw/              air_conditioner.py, document.py, vending.py
+tests/state/       test_order_problem.py, test_order_solution.py, test_state_machine.py,
+                   test_door.py, test_person.py, test_tcp_connection.py, test_homework.py,
+                   test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -147,6 +164,19 @@ and `functools.partial` instead of command classes, and its runs print the same 
   underscore (`_header`, `_footer`), because subclasses write them and only the template
   method calls them. The docstrings name the GoF roles: AbstractClass, ConcreteClass,
   template method, primitive operation, hook.
+- **The State is a base class whose requests return the next state.** The context, such
+  as `Order`, holds its state and keeps the state each request returns:
+  `self._state = self._state.ship(self, tracking_number)`. The base class refuses every
+  request by default, so a state defines only the requests it allows. That is why it is a
+  base class and not a protocol: the states inherit the refusals. A state that holds data
+  is a frozen dataclass, such as `Shipped(tracking_number, failed_attempts)`, so a new
+  shipment is a new object with a new count. A state with no data is one shared object,
+  such as `CLOSED` in GoF's TCP connection, whose class has `__slots__ = ()`. The stage
+  before the pattern is an `enum.Enum` whose members hold their rules; a member is one
+  object shared by every order, so it cannot hold one shipment's count. A central table of
+  transitions is a `dict` from a `(state, request)` pair to the next state. A refused
+  request raises a `RuntimeError` subclass. The docstrings name the GoF roles: Context,
+  State, ConcreteState.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -175,4 +205,6 @@ uv run python -m dev.kaldiroglu.iterator         # lists the Iterator runs
 uv run python -m dev.kaldiroglu.iterator orgchart-change-report   # runs one of them
 uv run python -m dev.kaldiroglu.template_method  # lists the Template Method runs
 uv run python -m dev.kaldiroglu.template_method export-audit-logs  # runs one of them
+uv run python -m dev.kaldiroglu.state            # lists the State runs
+uv run python -m dev.kaldiroglu.state order-side-by-side          # runs one of them
 ```

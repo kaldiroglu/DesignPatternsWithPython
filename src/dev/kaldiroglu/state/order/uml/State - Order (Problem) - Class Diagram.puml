@@ -1,0 +1,76 @@
+@startuml "State - Order (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — an order's status, three ways
+
+package "stage one - flags" {
+  class FlagOrder {
+    + paid : bool
+    + shipped : bool
+    + delivered : bool
+    + cancelled : bool
+  }
+  note bottom of FlagOrder
+    <b>Four flags, sixteen combinations.</b>
+    Only five of them are real statuses.
+  end note
+}
+
+package "stage two - switching" {
+  class SwitchingOrder {
+    + status : Status
+  }
+  enum Status {
+    PLACED
+    PAID
+    SHIPPED
+    DELIVERED
+    CANCELLED
+  }
+  SwitchingOrder ..> Status
+  note bottom of SwitchingOrder
+    <b>One status, a match in every method.</b>
+    A status's rules are spread out.
+  end note
+}
+
+package "stage three - enum_states" {
+  class EnumOrder {
+    + status : OrderStatus
+    + tracking_number : str
+    + failed_attempts : int
+  }
+  enum OrderStatus {
+    PLACED
+    PAID
+    SHIPPED
+    DELIVERED
+    CANCELLED
+  }
+  class StatusRules {
+    + pay(order) : OrderStatus
+    + ship(order, tracking_number) : OrderStatus
+    + fail_delivery(order) : OrderStatus
+    + deliver(order) : OrderStatus
+    + cancel(order) : OrderStatus
+  }
+  class PlacedRules
+  class PaidRules
+  class ShippedRules
+  EnumOrder --> OrderStatus
+  OrderStatus --> "value" StatusRules
+  StatusRules <|-- PlacedRules
+  StatusRules <|-- PaidRules
+  StatusRules <|-- ShippedRules
+  note bottom of EnumOrder
+    <b>A member cannot hold one order's data.</b>
+    failed_attempts lives in the order and
+    is not reset for a second shipment.
+  end note
+}
+
+FlagOrder -[hidden]right- SwitchingOrder
+SwitchingOrder -[hidden]right- EnumOrder
+@enduml
