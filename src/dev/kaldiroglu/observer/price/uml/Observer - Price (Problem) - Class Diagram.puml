@@ -1,0 +1,60 @@
+@startuml "Observer - Price (Problem) - Class Diagram"
+skinparam nodesep 60
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — three readers of one price, three ways
+
+package "stage one - direct" {
+  class DirectPriceFeed {
+    + chart : Chart
+    + ticker : Ticker
+    + alert : PriceAlert
+    + price : int
+  }
+  note bottom of DirectPriceFeed
+    <b>The feed calls every reader.</b>
+    It knows each one by class.
+  end note
+}
+
+package "stage two - polling" {
+  class "threading.Thread" as Thread
+  class PollingReaders {
+    + interval : float
+    + poll()
+    + stop()
+  }
+  note right of PollingReaders
+    <b>The readers poll every second.</b>
+    Late, and most reads find nothing.
+  end note
+}
+
+package "stage three - change_only" {
+  class ChangeOnlyReaders {
+    + last_seen : int
+    + poll()
+  }
+  note right of ChangeOnlyReaders
+    <b>Poll often, act only on a change.</b>
+    A spike between two polls is never seen.
+  end note
+}
+
+package "common" {
+  class PriceFeed {
+    + price : int
+    + reads : int
+  }
+  class Chart
+  class Ticker
+  class PriceAlert
+}
+
+Thread <|-down- PollingReaders
+PollingReaders <|-down- ChangeOnlyReaders
+DirectPriceFeed -[hidden]down- Chart
+Chart -[hidden]right- Ticker
+Ticker -[hidden]right- PriceAlert
+PriceAlert -[hidden]right- PriceFeed
+@enduml

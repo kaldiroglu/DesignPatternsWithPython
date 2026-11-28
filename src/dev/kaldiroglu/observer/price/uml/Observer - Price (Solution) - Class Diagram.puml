@@ -1,0 +1,51 @@
+@startuml "Observer - Price (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — a feed that tells its listeners
+
+class PriceFeed <<Subject>> {
+  + symbol : str
+  + price : int
+  - _listeners : list[PriceListener]
+  + subscribe(listener)
+  + unsubscribe(listener)
+}
+
+protocol PriceListener <<Observer>> {
+  + __call__(change)
+}
+
+class PriceChange <<frozen dataclass>> {
+  + symbol : str
+  + old_price : int
+  + new_price : int
+}
+
+class Chart <<ConcreteObserver>> {
+  + points : list[int]
+}
+class Ticker <<ConcreteObserver>> {
+  + shown : str
+}
+class PriceAlert <<ConcreteObserver>> {
+  + fired : bool
+}
+
+PriceFeed o-right-> "*" PriceListener
+PriceListener <|.. Chart
+PriceListener <|.. Ticker
+PriceListener <|.. PriceAlert
+PriceFeed ..> PriceChange : sends
+
+note right of PriceListener
+  <b>Anything called with a PriceChange.</b>
+  The three screens, or a plain function
+  or a lambda. No screen inherits it.
+end note
+
+note bottom of PriceFeed
+  <b>Tells at the moment of the change.</b>
+  No change is missed.
+end note
+@enduml

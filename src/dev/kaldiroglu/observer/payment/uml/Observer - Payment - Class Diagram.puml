@@ -1,0 +1,38 @@
+@startuml "Observer - Payment - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title An invoice and two observers, through an Observable base class
+
+class Observable <<Subject>> {
+  - _changed : bool
+  + add_observer(observer)
+  + delete_observer(observer)
+  + set_changed()
+  + notify_observers(arg)
+}
+
+protocol Observer <<Observer>> {
+  + update(observable, arg)
+}
+
+class Invoice <<ConcreteSubject>> {
+  + no : int
+  + balance : Decimal
+  + pay_balance(amount)
+}
+
+class Boss <<ConcreteObserver>>
+class Accountant <<ConcreteObserver>>
+
+Observable <|-- Invoice
+Observable o-right-> "*" Observer
+Observer <|.. Boss
+Observer <|.. Accountant
+
+note bottom of Invoice
+  <b>Must call set_changed first.</b>
+  The last observer added
+  is told first.
+end note
+@enduml

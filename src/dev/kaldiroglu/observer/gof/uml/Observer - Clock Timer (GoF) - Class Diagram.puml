@@ -1,0 +1,53 @@
+@startuml "Observer - Clock Timer (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's own example — Design Patterns, pp. 293-303
+
+package "problem - before the pattern" {
+  class "ClockTimer" as P {
+    + screen : list[str]
+    + tick()
+    - _draw_digital()
+    - _draw_analog()
+  }
+  note bottom of P
+    <b>The timer draws its own clocks.</b>
+  end note
+}
+
+package "solution - after it" {
+  class Subject <<Subject>> {
+    + observer_count : int
+    + attach(observer)
+    + detach(observer)
+    + notify()
+  }
+  class ClockTimer <<ConcreteSubject>> {
+    + hour : int
+    + minute : int
+    + second : int
+    + tick()
+  }
+  protocol Observer <<Observer>> {
+    + update(changed : Subject)
+  }
+  class DigitalClock <<ConcreteObserver>> {
+    + close()
+  }
+  class AnalogClock <<ConcreteObserver>> {
+    + close()
+  }
+  Subject <|-- ClockTimer
+  Observer <|.. DigitalClock
+  Observer <|.. AnalogClock
+  Subject o-right-> "*" Observer
+  note bottom of AnalogClock
+    The clocks pull the time
+    from the timer: the pull model.
+  end note
+}
+
+P -[hidden]right- Subject
+@enduml

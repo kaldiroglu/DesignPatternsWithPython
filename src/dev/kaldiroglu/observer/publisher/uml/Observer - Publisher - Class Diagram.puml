@@ -1,0 +1,43 @@
+@startuml "Observer - Publisher - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Magazines and their subscribers
+
+class Publisher {
+  + newsweek : Publication
+  + four_four_two : Publication
+  + publish(publication)
+}
+
+class Publication <<Subject>> {
+  + name : str
+  + issue : str
+  + subscribers : tuple[Subscriber, ...]
+  + add_subscriber(subscriber)
+  + remove_subscriber(subscriber)
+  + publish(issue_date)
+}
+
+protocol Subscriber <<Observer>> {
+  + name : str
+  + receive(publication)
+}
+
+class IndividualSubscriber <<ConcreteObserver>> {
+  + read(publication)
+}
+class InstitutionalSubscriber <<ConcreteObserver>> {
+  + put_on_shelf(publication)
+}
+
+Publisher -right-> "2" Publication
+Publication o-right-> "*" Subscriber
+Subscriber <|.. IndividualSubscriber
+Subscriber <|.. InstitutionalSubscriber
+
+note bottom of Publication
+  Newsweek and FourFourTwo are
+  two objects of this one class.
+end note
+@enduml

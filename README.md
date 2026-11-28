@@ -28,6 +28,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Iterator | `orgchart` (main example), `file_system`, `robust`, `gof`, `hw` |
 | Behavioral | Template Method | `export` (main example), `task`, `gof`, `hw` |
 | Behavioral | State | `order` (main example), `door`, `person`, `gof`, `hw` |
+| Behavioral | Observer | `price` (main example), `gof`, `publisher`, `payment`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -117,6 +118,20 @@ tests/state/       test_order_problem.py, test_order_solution.py, test_state_mac
                    test_runner.py
 ```
 
+For Observer:
+
+```
+src/dev/kaldiroglu/observer/
+  __main__.py      the runner
+  price/           common.py, direct.py, polling.py, change_only.py, solution.py
+  gof/             problem.py, solution.py
+  publisher/       magazines.py
+  payment/         invoice.py
+  hw/              account_log.py, auction.py, inbox.py
+tests/observer/    test_price_problem.py, test_price_solution.py, test_clock_timer.py,
+                   test_publisher.py, test_invoice.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -177,6 +192,18 @@ and `functools.partial` instead of command classes, and its runs print the same 
   transitions is a `dict` from a `(state, request)` pair to the next state. A refused
   request raises a `RuntimeError` subclass. The docstrings name the GoF roles: Context,
   State, ConcreteState.
+- **The Observer is anything that can be called.** In the main example a listener is any
+  callable that takes the event, a frozen dataclass such as `PriceChange`. `PriceListener`
+  is a protocol with one member, `__call__`, marked `@runtime_checkable`: the screens have
+  a `__call__` method and do not inherit from it, and a plain function or a lambda is a
+  listener too. The subject, such as `PriceFeed`, keeps a list of listeners with
+  `subscribe` and `unsubscribe`. Setting `feed.price` is a property setter that sets the
+  new price first and then calls a copy of the list, so a listener that unsubscribes while
+  it is called does not change the loop. GoF's own example keeps GoF's roles: `Subject` is
+  a base class with `attach`, `detach` and `notify`, and `Observer` is a protocol with
+  `update(changed)`. Readers that poll are `threading.Thread` subclasses that wait on a
+  `threading.Event`, so they stop at once when asked. The docstrings name the GoF roles:
+  Subject, ConcreteSubject, Observer, ConcreteObserver.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -207,4 +234,6 @@ uv run python -m dev.kaldiroglu.template_method  # lists the Template Method run
 uv run python -m dev.kaldiroglu.template_method export-audit-logs  # runs one of them
 uv run python -m dev.kaldiroglu.state            # lists the State runs
 uv run python -m dev.kaldiroglu.state order-side-by-side          # runs one of them
+uv run python -m dev.kaldiroglu.observer         # lists the Observer runs
+uv run python -m dev.kaldiroglu.observer price-two-ways           # runs one of them
 ```
