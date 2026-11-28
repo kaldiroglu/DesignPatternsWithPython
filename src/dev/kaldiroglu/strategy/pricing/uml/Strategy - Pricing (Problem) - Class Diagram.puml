@@ -1,0 +1,84 @@
+@startuml "Strategy - Pricing (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam class {
+  BackgroundColor<<spacer>> transparent
+  BorderColor<<spacer>> transparent
+  FontColor<<spacer>> transparent
+}
+hide <<spacer>> stereotype
+hide <<spacer>> circle
+skinparam classAttributeIconSize 0
+title Before — three designs that keep every campaign inside the till
+
+package "stage one - a branch per campaign" {
+  class SwitchingCheckout {
+    + ring(basket, campaign : str) : Receipt
+  }
+  note bottom of SwitchingCheckout
+    Five campaigns, five cases, one method.
+    The campaign is a <b>str</b>, so a typo is a
+    run-time failure and no rule can be tested
+    on its own.
+  end note
+}
+
+package "stage two - the campaign is an enum" {
+  enum Campaign {
+    NONE
+    STUDENT
+    STAFF
+    BLACK_FRIDAY
+    BUY_TWO_GET_ONE
+  }
+  class EnumCheckout {
+    + ring(basket, campaign : Campaign) : Receipt
+  }
+  note bottom of EnumCheckout
+    <b>Better than stage one.</b> One case per member
+    and no wildcard case, so a type checker can
+    report a member that has no case.
+
+    Still two edits in two files, and nothing
+    outside them can add a campaign.
+  end note
+}
+
+package "stage three - a class per campaign" {
+  abstract class Checkout {
+    + {static} campaign_name : str
+    + ring(basket) : Receipt
+    # {abstract} _price_for(basket) : Money
+  }
+  class PlainCheckout
+  class StudentCheckout
+  class BlackFridayCheckout
+  Checkout <|-- PlainCheckout
+  Checkout <|-- StudentCheckout
+  Checkout <|-- BlackFridayCheckout
+
+  class Till {
+    - _every_campaign : list[Checkout]
+    + best_for(basket) : Receipt
+    + campaigns_named_here : int
+  }
+  note bottom of Till
+    <b>The problem.</b> Pricing one basket several ways
+    needs several tills, so the caller names every
+    campaign class in the company.
+
+    The branch did not go away. It moved here and
+    became a list of class names.
+  end note
+}
+
+note as N1
+  All three price correctly, and each is better than the one before.
+  None of them can treat the campaign as a value: something chosen
+  on the day, by somebody else, for one basket.
+end note
+
+  EnumCheckout ..> Campaign
+  Till o-[norank]-> "3" Checkout
+SwitchingCheckout -[hidden]right- EnumCheckout
+@enduml

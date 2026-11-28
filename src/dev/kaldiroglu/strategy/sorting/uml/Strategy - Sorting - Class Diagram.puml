@@ -1,0 +1,53 @@
+@startuml "Strategy - Sorting - Class Diagram"
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+hide empty members
+title The sorter — the branch stays, and stops implementing
+
+package "problem" {
+  class "problem.Sorter" as Naive {
+    + last_used : str
+    + sort(values)
+    - _quicksort(a, left, right)
+    - _partition(a, left, right) : int
+  }
+  note bottom of Naive
+    <b>Decides and implements.</b> The branch on
+    size sits above a bubble pass, a quicksort
+    and a partition.
+  end note
+}
+
+package "solution" {
+  class SortingContext <<Context>> {
+    + BUBBLE_LIMIT = 100
+    + QUICK_LIMIT = 1_000_000
+    + last_used : str
+    + sort(values)
+    + sorter_for(size) : Sorter
+  }
+
+  interface Sorter <<Strategy>> {
+    + name : str
+    + sort(values)
+  }
+
+  class BubbleSorter <<ConcreteStrategy>>
+  class QuickSorter <<ConcreteStrategy>>
+  class LibrarySorter <<ConcreteStrategy>>
+
+  SortingContext o--> "3" Sorter
+  Sorter <|.. BubbleSorter
+  Sorter <|.. QuickSorter
+  Sorter <|.. LibrarySorter
+}
+
+Naive -[hidden]right- SortingContext
+
+note right of SortingContext
+  <b>The same two thresholds.</b>
+  sorter_for chooses between three
+  objects and implements none of them.
+end note
+
+@enduml

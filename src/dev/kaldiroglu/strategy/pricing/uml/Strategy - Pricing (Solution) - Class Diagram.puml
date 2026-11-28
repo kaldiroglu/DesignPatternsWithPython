@@ -1,0 +1,67 @@
+@startuml "Strategy - Pricing (Solution) - Class Diagram"
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+hide empty members
+title After — the campaign is an object the till holds
+
+class Checkout <<Context>> {
+  + rule : PricingRule
+  + ring(basket) : Receipt
+}
+
+interface PricingRule <<Strategy>> {
+  + name : str
+  + price_for(basket) : Money
+}
+
+class ShelfPrice <<ConcreteStrategy>>
+class PercentageOff <<ConcreteStrategy>> {
+  + percent : int
+  + qualifies : Callable[[Basket], bool]
+}
+class TieredPercentageOff <<ConcreteStrategy>> {
+  + threshold : Money
+}
+class CheapestOfEveryThird <<ConcreteStrategy>> {
+  + category : str
+}
+
+class CampaignBook {
+  + add(PricingRule) : CampaignBook
+  + best_for(basket) : PricingRule
+  + quote_all(basket) : list[Receipt]
+}
+
+Checkout o--> "rule" PricingRule
+PricingRule <|.. ShelfPrice
+PricingRule <|.. PercentageOff
+PricingRule <|.. TieredPercentageOff
+PricingRule <|.. CheapestOfEveryThird
+CampaignBook o--> "*" PricingRule
+
+note right of PricingRule
+  <b>A protocol with two members.</b>
+  A rule does not inherit from it: any
+  object with a name and price_for is a rule.
+  No applies_to, no priority, no is_better_than.
+end note
+
+note bottom of CheapestOfEveryThird
+  Not a percentage at all. Had the protocol
+  been <b>percent_off() -> int</b>, this campaign
+  could not have been written.
+end note
+
+note bottom of CampaignBook
+  <b>Who chooses</b> (GoF implementation issue 1):
+  not the strategies, not the context. A small
+  object whose only job is choosing.
+end note
+
+note left of Checkout
+  <b>The rule is a field.</b> One till prices one
+  basket five ways, and names no campaign class
+  to do it.
+end note
+
+@enduml

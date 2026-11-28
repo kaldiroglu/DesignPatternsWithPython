@@ -1,0 +1,79 @@
+@startuml "Strategy - Compositor (GoF) - Class Diagram"
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+hide empty members
+title GoF's own example — Design Patterns, pp. 315-316
+
+package "before the pattern" {
+  class "problem.Composition" as Naive {
+    - _components : list[Component]
+    - _line_width : int
+    - _quality : bool
+    + repair() : Layout
+    - _first_fit() : Layout
+    - _best_fit() : Layout
+  }
+  note bottom of Naive
+    A document that also does typesetting. The flag
+    is GoF's second objection made into a parameter:
+    <b>different algorithms suit different times.</b>
+
+    The greedy pass is written twice: _best_fit
+    needs it at any width, _first_fit only at one.
+  end note
+}
+
+package "after it" {
+  class "solution.Composition" as Context <<Context>> {
+    + compositor : Compositor
+    + line_width : int
+    + insert(Component)
+    + repair() : Layout
+  }
+
+  interface Compositor <<Strategy>> {
+    + name : str
+    + compose(components, line_width) : Layout
+  }
+
+  class SimpleCompositor <<ConcreteStrategy>>
+  class TeXCompositor <<ConcreteStrategy>>
+  class ArrayCompositor <<ConcreteStrategy>> {
+    + per_line : int
+  }
+
+  Context o--> "compositor" Compositor
+  Compositor <|.. SimpleCompositor
+  Compositor <|.. TeXCompositor
+  Compositor <|.. ArrayCompositor
+}
+
+Naive -[hidden]right- Context
+
+note right of Compositor
+  <b>A protocol, and its method is the algorithm.</b>
+  Given the components and the measure,
+  it answers where the lines break. It does
+  not own the text and cannot decide whether
+  it should be the algorithm in use.
+end note
+
+note bottom of ArrayCompositor
+  <b>Counts components, not columns.</b> Six to a
+  row whatever they are: 33 wide in a
+  26-column measure, which neither text
+  algorithm would ever produce.
+
+  A protocol designed around "fit text to a
+  width" could not have held this class.
+end note
+
+note as N1
+  Same paragraph, same measure, four lines either way.
+  Greedy leaves a worst gap of 8; reading the whole
+  paragraph first brings it to 5. Both figures are
+  asserted by test_compositor.py.
+end note
+N1 .. Context
+
+@enduml

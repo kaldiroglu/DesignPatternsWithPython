@@ -1,0 +1,99 @@
+*Claude Opus 5.5 (claude-opus-5-5) — Created on 2026-11-27*
+
+# Design Patterns with Python
+
+For further enquiry please contact Akin Kaldiroglu at akin@kaldiroglu.dev
+
+The Python port of the Design Patterns course, started on 2026-11-27. The course teaches
+the GoF patterns from worked examples: for each pattern, a naive design that fails, the
+reason it fails, and the pattern that fixes it. The slides quote this code, and the tests
+check every figure the slides quote.
+
+The code is written as Python: flat modules, protocols, dataclasses and operators. Each
+example prints the figures the slides quote, and a test checks each of them.
+
+## Expected benefits
+
+- Python developers can follow the course in their own language, with the same examples
+  and the same results as the slides.
+- Every example runs on its own, so a trainer can show each stage of an example in class.
+- The tests keep the slides true: a figure on a slide that changes in the code fails a test.
+
+## What is ported
+
+| Family | Pattern | Examples |
+|---|---|---|
+| Behavioral | Strategy | `pricing` (main example), `sorting`, `freight`, `gof`, `hw` |
+
+The other patterns follow one at a time, in the order the course teaches them.
+
+## Layout
+
+The tree is flat. The root namespace is `dev.kaldiroglu`, then the pattern, then one
+package per worked example:
+
+```
+src/dev/kaldiroglu/<pattern>/__main__.py          # the runner for that pattern
+src/dev/kaldiroglu/<pattern>/<example>/<stage>.py # one module per stage
+tests/<pattern>/test_<example>.py                 # one flat folder of tests per pattern
+```
+
+For Strategy:
+
+```
+src/dev/kaldiroglu/strategy/
+  __main__.py      the runner
+  pricing/         domain.py, strings.py, enum_switch.py, subclasses.py, solution.py
+  sorting/         problem.py, solution.py
+  freight/         domain.py, solution.py
+  gof/             common.py, problem.py, solution.py
+  hw/              seating.py, late_fee.py, validation.py
+tests/strategy/    test_pricing_problem.py, test_pricing_solution.py, test_sorting.py,
+                   test_freight.py, test_compositor.py, test_homework.py, test_runner.py
+```
+
+- `dev` and `dev/kaldiroglu` are namespace packages: they have no `__init__.py`. Each
+  pattern package and each example package has one, with a short docstring.
+- One module holds one stage of an example, with all the classes that stage needs. A
+  module that grows past about 250 lines is split in two, as `freight` is.
+- Inside an example, `domain.py` or `common.py` holds the shared types, the problem stages
+  come next (`problem.py`, or one module per stage when there are several), and
+  `solution.py` holds the pattern. `hw` holds the homework solutions and `gof` holds the
+  book's own example.
+- Class names keep their meaning across the course: `Checkout`, `PercentageOff`,
+  `CampaignBook`, `SortingContext`, `Compositor`.
+- Each worked example has a `README.md` and a `uml/` folder with its class diagrams
+  (`.puml`, `.svg` and `.png`).
+
+## Architecture and style
+
+- **The Strategy type is a `typing.Protocol`.** A concrete strategy does not inherit from
+  it; any object with the right members is accepted. Each protocol is marked
+  `@runtime_checkable`, so a test can check a new class with `isinstance`. The docstrings
+  name the GoF roles: Strategy, ConcreteStrategy, Context.
+- **Values are frozen dataclasses.** A strategy with parameters, such as `PercentageOff`,
+  is a frozen dataclass too. A context is a plain dataclass whose strategy is a public
+  field: `till.rule = PercentageOff.student()`.
+- **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
+  `str` and format specs; a collection supports `len()` and iteration; a computed value is
+  a property (`basket.list_total`, `receipt.saved`).
+- **No class that only holds static methods.** A sample object is a function:
+  `sample_basket()`, `sample_campaign_book()`.
+- **Type hints carry what is required.** There is no check for `None` that only repeats
+  the hint. Domain rules, such as a line with no items, raise `ValueError`.
+- **Money is `decimal.Decimal`**, held to two places and rounded half up, so no amount is a
+  float.
+- **Runs.** Each run is a plain function in its stage module, and the pattern's
+  `__main__.py` registers it under a kebab-case name, such as `pricing-quote-all`.
+- No third-party packages at run time; pytest for the tests.
+
+## Run it with
+
+```bash
+cd "Design Patterns with Python"
+uv sync                                          # creates .venv with Python 3.14 and pytest
+uv run pytest                                    # every test
+uv run pytest tests/strategy                     # one pattern
+uv run python -m dev.kaldiroglu.strategy         # lists the Strategy runs
+uv run python -m dev.kaldiroglu.strategy pricing-quote-all   # runs one of them
+```
