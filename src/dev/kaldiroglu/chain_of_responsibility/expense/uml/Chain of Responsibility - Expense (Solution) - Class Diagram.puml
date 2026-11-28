@@ -1,0 +1,39 @@
+@startuml "Chain of Responsibility - Expense (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title After — each link decides, or passes the expense on
+
+abstract class ExpenseHandler <<Handler>> {
+  - _next : ExpenseHandler | None
+  + then(handler) : handler
+  + handle(expense) : str
+  # {abstract} _try_to_handle(expense) : str | None
+}
+class Approver <<ConcreteHandler>> {
+  + name : str
+  + limit : int
+}
+class AuditLog <<ConcreteHandler>> {
+  + seen : list[Expense]
+}
+class Expense <<frozen dataclass>> {
+  + submitter : str
+  + amount : int
+  + purpose : str
+}
+
+ExpenseHandler <|-- Approver
+ExpenseHandler <|-- AuditLog
+ExpenseHandler -right-> "0..1" ExpenseHandler : _next
+ExpenseHandler .left.> Expense
+
+note bottom of Approver
+  <b>Within my limit, and not my own.</b>
+  Otherwise the next link decides.
+end note
+note bottom of AuditLog
+  Records every expense,
+  and always passes it on.
+end note
+@enduml

@@ -1,0 +1,34 @@
+@startuml "Chain of Responsibility - Expense (List) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The chain kept as a list: the list holds the order, and one loop does the passing
+
+class ApprovalChain {
+  - _links : tuple[Link, ...]
+  + handle(expense) : str
+}
+interface Link <<Handler>> <<Protocol>> {
+  + try_to_handle(expense) : str | None
+}
+class Approver <<ConcreteHandler>> {
+  + name : str
+  + limit : int
+}
+class AuditLog <<ConcreteHandler>> {
+  + seen : list[Expense]
+}
+
+ApprovalChain o-right-> "*" Link : _links
+Link <|.. Approver
+Link <|.. AuditLog
+
+note bottom of Approver
+  No link to
+  the next handler.
+end note
+note bottom of ApprovalChain
+  <b>One loop does the passing.</b>
+  It asks each handler in turn.
+end note
+@enduml

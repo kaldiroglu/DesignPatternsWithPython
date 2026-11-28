@@ -1,0 +1,44 @@
+@startuml "Chain of Responsibility - Call Center - Sequence Diagram"
+hide footbox
+title The call-center run sends one customer of each kind; the first desk that serves them answers
+participant "call_center()" as Main
+participant "standard : StandardCallTaker" as S
+participant "gold : GoldCallTaker" as G
+participant "vip : VipCallTaker" as V
+participant ": StandardCustomer" as SC
+participant ": GoldCustomer" as GC
+participant ": VipCustomer" as VC
+
+== A standard customer ==
+Main -> S : answer(customer)
+activate S
+S -> SC : ask_a_question()
+S -> SC : receive_answer("Here is your answer!")
+deactivate S
+
+== A gold customer ==
+Main -> S : answer(customer)
+activate S
+S -> S : _pass_on(customer)
+S -> G : answer(customer)
+activate G
+G -> GC : ask_a_question()
+G -> GC : receive_answer("Here is your GOLD answer!")
+deactivate G
+deactivate S
+
+== A VIP customer ==
+Main -> S : answer(customer)
+activate S
+S -> S : _pass_on(customer)
+S -> G : answer(customer)
+activate G
+G -> G : _pass_on(customer)
+G -> V : answer(customer)
+activate V
+V -> VC : ask_a_question()
+V -> VC : receive_answer("Here is your VIP answer!")
+deactivate V
+deactivate G
+deactivate S
+@enduml

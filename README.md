@@ -30,6 +30,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | State | `order` (main example), `door`, `person`, `gof`, `hw` |
 | Behavioral | Observer | `price` (main example), `gof`, `publisher`, `payment`, `hw` |
 | Behavioral | Visitor, with Interpreter as a section of it | `checkout` (main example), `gof`, `file`, `factory`, `interpreter`, `hw` |
+| Behavioral | Chain of Responsibility | `expense` (main example), `gof`, `call_center`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -150,6 +151,22 @@ tests/visitor/     test_checkout_problem.py, test_checkout_solution.py,
                    test_health_visitor.py, test_rules.py, test_homework.py, test_runner.py
 ```
 
+For Chain of Responsibility:
+
+```
+src/dev/kaldiroglu/chain_of_responsibility/
+  __main__.py      the runner
+  expense/         common.py, one_method.py, approver_chain.py, limit_table.py,
+                   skipping_table.py, solution.py, list_chain.py
+  gof/             problem.py, solution.py, parent.py
+  call_center/     desks.py
+  hw/              maintenance.py, middleware.py, cash_dispenser.py
+tests/chain_of_responsibility/
+                   test_expense_problem.py, test_expense_solution.py, test_list_chain.py,
+                   test_help.py, test_parent_link.py, test_call_center.py,
+                   test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -236,6 +253,19 @@ and `functools.partial` instead of command classes, and its runs print the same 
   `And`, `Or` and `Not`. The docstrings name the GoF roles: Visitor, ConcreteVisitor,
   Element, ConcreteElement, ObjectStructure; and for Interpreter AbstractExpression,
   TerminalExpression, NonterminalExpression, Context.
+- **The Chain of Responsibility handler is an abstract base class that holds the link.**
+  The design taught is inheritance: `ExpenseHandler` holds `_next`, typed
+  `ExpenseHandler | None`, and its `handle`, marked `@final`, asks the handler's own
+  `_try_to_handle` first and passes the request on when that returns `None`. `None` as the
+  next link is a real case, the end of the chain, and the base class answers it ("no one
+  may approve it") instead of failing. `then(handler)` links the next handler and returns
+  it, so a chain is written in one line. The call center's base class has `_pass_on`, which
+  tells the customer when no desk is left. The same chain kept as a list is a `Link`
+  protocol and one `for` loop that returns the first answer, so no handler holds another.
+  GoF's help keeps GoF's `_successor` link; the variation uses the parent a widget already
+  has, and `path` follows the same parent. The homework middleware is plain functions that
+  take the request and the rest of the chain, joined with `functools.reduce`. The
+  docstrings name the GoF roles: Handler, ConcreteHandler, Client.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -272,4 +302,6 @@ uv run python -m dev.kaldiroglu.observer         # lists the Observer runs
 uv run python -m dev.kaldiroglu.observer price-two-ways           # runs one of them
 uv run python -m dev.kaldiroglu.visitor          # lists the Visitor runs
 uv run python -m dev.kaldiroglu.visitor checkout-problem-stage-two # runs one of them
+uv run python -m dev.kaldiroglu.chain_of_responsibility   # lists the Chain of Responsibility runs
+uv run python -m dev.kaldiroglu.chain_of_responsibility expense-problem-stage-three  # runs one of them
 ```

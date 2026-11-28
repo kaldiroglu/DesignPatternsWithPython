@@ -1,0 +1,56 @@
+@startuml "Chain of Responsibility - Expense (Problem) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Before — who approves an expense: one function, approvers by class, a table
+
+package "stage one - one_method" {
+  class "approve(expense)" as approve << (F,#FFFFFF) function >>
+  note right of approve
+    <b>One if per level.</b>
+    Every name and limit is in it.
+  end note
+}
+
+package "stage two - approver_chain" {
+  class TeamLead {
+    + approve(expense) : str
+  }
+  class Manager {
+    + approve(expense) : str
+  }
+  class Director {
+    + approve(expense) : str
+  }
+  class Cfo {
+    + approve(expense) : str
+  }
+  TeamLead -right-> Manager : Manager()
+  Manager -right-> Director : Director()
+  Director -right-> Cfo : Cfo()
+}
+
+package "stage three - limit_table, skipping_table" {
+  class LimitTable {
+    - _rows : list[tuple[int, str]]
+    + approve(expense) : str
+  }
+  class SkippingLimitTable {
+    + approve(expense) : str
+  }
+  LimitTable <|-- SkippingLimitTable
+  note right of SkippingLimitTable
+    <b>Skips the submitter in a loop.</b>
+    The answers are right, but one
+    method decides for every approver.
+  end note
+  note right of LimitTable
+    <b>Chooses by amount alone.</b>
+    The manager approves
+    his own expense.
+  end note
+}
+
+approve -[hidden]down- TeamLead
+TeamLead -[hidden]down- LimitTable
+@enduml

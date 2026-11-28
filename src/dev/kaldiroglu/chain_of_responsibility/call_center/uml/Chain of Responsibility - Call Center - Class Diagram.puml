@@ -1,0 +1,49 @@
+@startuml "Chain of Responsibility - Call Center - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A call goes to the first desk that serves the customer: standard, then gold, then VIP
+
+abstract class CallTaker <<Handler>> {
+  - _next_desk : CallTaker | None
+  + next_desk : CallTaker | None
+  + {abstract} answer(customer)
+  # _pass_on(customer)
+}
+class StandardCallTaker <<ConcreteHandler>>
+class GoldCallTaker <<ConcreteHandler>>
+class VipCallTaker <<ConcreteHandler>>
+note bottom of StandardCallTaker
+  Serves standard
+  customers.
+end note
+note bottom of GoldCallTaker
+  Serves gold and
+  standard customers.
+end note
+note bottom of VipCallTaker
+  Serves VIP, gold and
+  standard customers.
+end note
+
+abstract class Customer {
+  + {abstract} ask_a_question()
+  + receive_answer(answer)
+}
+class StandardCustomer
+class GoldCustomer
+class VipCustomer
+
+CallTaker <|-- StandardCallTaker
+CallTaker <|-- GoldCallTaker
+CallTaker <|-- VipCallTaker
+CallTaker -right-> "0..1" CallTaker : _next_desk
+Customer <|-- StandardCustomer
+Customer <|-- GoldCustomer
+Customer <|-- VipCustomer
+StandardCallTaker -[hidden]right- GoldCallTaker
+GoldCallTaker -[hidden]right- VipCallTaker
+StandardCustomer -[hidden]right- GoldCustomer
+GoldCustomer -[hidden]right- VipCustomer
+VipCallTaker -[hidden]right- StandardCustomer
+@enduml

@@ -1,0 +1,18 @@
+@startuml "Chain of Responsibility - Help (Parent) - Class Diagram"
+skinparam classAttributeIconSize 0
+hide empty members
+title Help through the parent link — GoF implementation issue 1, "use existing links"
+
+class Widget <<frozen dataclass>> {
+  + parent : Widget | None
+  + name : str
+  + topic : str | None
+  + path : str
+  + handle_help() : str
+}
+Widget --> "0..1" Widget : parent
+note right of Widget
+  <b>path</b> follows parent to say where the widget is.
+  <b>handle_help()</b> follows the same parent to pass help on.
+end note
+@enduml

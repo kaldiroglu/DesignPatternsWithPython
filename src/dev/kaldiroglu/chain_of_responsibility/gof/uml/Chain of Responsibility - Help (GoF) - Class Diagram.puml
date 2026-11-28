@@ -1,0 +1,32 @@
+@startuml "Chain of Responsibility - Help (GoF) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's motivation — Design Patterns, pp. 223-232
+
+class HelpHandler <<Handler>> {
+  - _successor : HelpHandler | None
+  - _topic : str | None
+  + has_help : bool
+  + handle_help() : str
+}
+class Widget
+class Application <<ConcreteHandler>>
+class Button <<ConcreteHandler>>
+class Dialog <<ConcreteHandler>>
+
+HelpHandler <|-- Widget
+HelpHandler <|-- Application
+Widget <|-- Button
+Widget <|-- Dialog
+HelpHandler -right-> "0..1" HelpHandler : _successor
+
+note bottom of Application
+  The end of every chain.
+  It is not a widget.
+end note
+note bottom of Dialog
+  Its successor is
+  the application.
+end note
+@enduml

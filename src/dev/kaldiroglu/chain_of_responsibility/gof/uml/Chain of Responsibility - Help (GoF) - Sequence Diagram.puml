@@ -1,0 +1,27 @@
+@startuml "Chain of Responsibility - Help (GoF) - Sequence Diagram"
+hide footbox
+title The font button has no help topic, so the request goes up to the editor
+participant "help_chain()" as Main
+participant "font : Button" as F
+participant ": Dialog" as D
+participant "editor : Application" as A
+
+Main -> F : handle_help()
+activate F
+F -> F : has_help
+note right of F : No topic.
+F -> D : handle_help()
+activate D
+D -> D : has_help
+note right of D : No topic.
+D -> A : handle_help()
+activate A
+A -> A : has_help
+note right of A : Has a topic.
+A --> D : "Help: this is the editor.\nPress F1 on any control."
+deactivate A
+D --> F : the same answer
+deactivate D
+F --> Main : the same answer
+deactivate F
+@enduml
