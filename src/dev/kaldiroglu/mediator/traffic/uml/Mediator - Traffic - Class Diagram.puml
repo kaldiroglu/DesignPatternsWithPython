@@ -1,0 +1,36 @@
+@startuml "Mediator - Traffic - Class Diagram"
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+hide empty members
+title A traffic police officer at a junction
+protocol TrafficMediator <<Mediator>> {
+  + ask_permit_to_pass(vehicle)
+  + done(vehicle)
+}
+class TrafficPolice <<ConcreteMediator>> {
+  - _waiting : deque[Vehicle]
+  - _lock : threading.Lock
+}
+protocol Vehicle <<Colleague>> {
+  + approach()
+  + proceed()
+  + stop()
+}
+note bottom of TrafficPolice
+  <b>Decides while it holds the lock.</b>
+  Waiting cars are kept in order.
+end note
+class Car <<ConcreteColleague>> {
+  - _permit : threading.Event
+  + run()
+}
+class Junction <<dataclass>> {
+  + busy : bool
+}
+TrafficMediator -[hidden]right- Vehicle
+TrafficMediator <|.. TrafficPolice
+Vehicle <|.. Car
+TrafficPolice -[hidden]right- Car
+TrafficPolice -left-> Junction
+Car -[norank]-> TrafficMediator : _mediator
+@enduml

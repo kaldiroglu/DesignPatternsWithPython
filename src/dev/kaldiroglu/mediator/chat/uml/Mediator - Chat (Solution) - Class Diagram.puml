@@ -1,0 +1,43 @@
+@startuml "Mediator - Chat (Solution) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor<<spacer>> transparent
+  BorderColor<<spacer>> transparent
+  FontColor<<spacer>> transparent
+}
+hide <<spacer>> stereotype
+hide <<spacer>> circle
+hide empty members
+title A chat room decides who receives each message
+class ChatRoom <<Mediator>> {
+  - _blocks : defaultdict[str, set[str]]
+  + join(participant)
+  + say(sender, text)
+  + whisper(sender, to, text)
+  + block(blocker, blocked)
+}
+protocol Participant <<Colleague>> {
+  + name : str
+  + receive(sender, text)
+}
+class Member <<ConcreteColleague>> {
+  - _room : ChatRoom
+  + say(text)
+  + whisper(to, text)
+  + block(other)
+}
+class Guest <<ConcreteColleague>>
+ChatRoom o-[norank]-> "*" Participant : _participants
+Participant <|.. Member
+class " " as Spacer1 <<spacer>>
+Participant -[hidden]- Spacer1
+Participant <|.. Guest
+Member -[hidden]right- Spacer1
+Spacer1 -[hidden]right- Guest
+Member -left-> ChatRoom : says, whispers
+note top of ChatRoom
+  <b>Every rule is here.</b>
+  A private message goes to one participant.
+end note
+@enduml

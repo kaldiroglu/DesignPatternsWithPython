@@ -1,4 +1,5 @@
-"""Helpers the tests share: what a run prints, and the code of a source file."""
+"""Helpers the tests share: what a run prints, the code of a source file, and the objects
+an object holds."""
 
 import contextlib
 import inspect
@@ -6,6 +7,7 @@ import io
 import re
 import textwrap
 import tokenize
+from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
@@ -65,3 +67,20 @@ def tidy_code_of(target: str | type | Callable[..., object]) -> str:
 def count_of(code: str, text: str) -> int:
     """How many times `text` occurs in `code`."""
     return code.count(text)
+
+
+def held_by(holder: object) -> list[object]:
+    """The objects `holder`'s attributes refer to: each attribute's value, and the items of
+    an attribute that is a `list`, `tuple`, `set`, `deque` or `dict` (its values).
+
+    A test counts what an object holds from the object itself, not from a number the code
+    reports about itself.
+    """
+    held: list[object] = []
+    for value in vars(holder).values():
+        held.append(value)
+        if isinstance(value, dict):
+            held.extend(value.values())
+        elif isinstance(value, (list, tuple, set, frozenset, deque)):
+            held.extend(value)
+    return held

@@ -1,0 +1,45 @@
+@startuml "Mediator - Font Dialog (GoF) - Class Diagram"
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's motivation — Design Patterns, pp. 273-282
+abstract class DialogDirector <<Mediator>> {
+  + {abstract} widget_changed(widget)
+}
+class Widget <<Colleague>> {
+  - _director : DialogDirector
+  - _changed()
+}
+class FontDialogDirector <<ConcreteMediator>> {
+  + font_list : ListBox
+  + font_name : EntryField
+  + ok : Button
+  + cancel : Button
+  + widget_changed(widget)
+}
+class ListBox {
+  + select(item)
+  + selection : str
+}
+class EntryField {
+  + text : str
+  + type_in(text)
+}
+class Button {
+  + enabled : bool
+  + click()
+}
+DialogDirector <|-- FontDialogDirector
+Widget <|-- ListBox
+Widget <|-- EntryField
+Widget <|-- Button
+ListBox -[hidden]right- EntryField
+EntryField -[hidden]right- Button
+DialogDirector -[hidden]right- Widget
+Widget -left-> DialogDirector : _director
+note bottom of FontDialogDirector
+  <b>Creates the four widgets.</b>
+  One match statement decides
+  what each change does.
+end note
+@enduml

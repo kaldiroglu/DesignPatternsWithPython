@@ -31,6 +31,7 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Observer | `price` (main example), `gof`, `publisher`, `payment`, `hw` |
 | Behavioral | Visitor, with Interpreter as a section of it | `checkout` (main example), `gof`, `file`, `factory`, `interpreter`, `hw` |
 | Behavioral | Chain of Responsibility | `expense` (main example), `gof`, `call_center`, `hw` |
+| Behavioral | Mediator | `chat` (main example), `gof`, `traffic`, `hw` |
 
 The other patterns follow one at a time, in the order the course teaches them.
 
@@ -167,6 +168,19 @@ tests/chain_of_responsibility/
                    test_homework.py, test_runner.py
 ```
 
+For Mediator:
+
+```
+src/dev/kaldiroglu/mediator/
+  __main__.py      the runner
+  chat/            common.py, direct.py, directory.py, bus.py, solution.py
+  gof/             problem.py, solution.py
+  traffic/         junction.py
+  hw/              bank_queue.py, air_traffic.py, booking_form.py
+tests/mediator/    test_chat_problem.py, test_chat_solution.py, test_font_dialog.py,
+                   test_traffic.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -266,6 +280,20 @@ and `functools.partial` instead of command classes, and its runs print the same 
   has, and `path` follows the same parent. The homework middleware is plain functions that
   take the request and the rest of the chain, joined with `functools.reduce`. The
   docstrings name the GoF roles: Handler, ConcreteHandler, Client.
+- **The Mediator holds the rules, and the colleagues hold only the mediator.** In the main
+  example the colleague is a `Participant` protocol, marked `@runtime_checkable`, with a
+  `name` and `receive(sender, text)`; `Member` and `Guest` do not inherit from it. The
+  mediator is one class, `ChatRoom`, with no base class above it (GoF implementation issue
+  1, omitting the abstract Mediator class). It keeps the participants in a `dict` by name
+  and the blocks in a `defaultdict` of sets, and decides who receives each message. The
+  stage before the pattern is a bus whose `Message` is a frozen dataclass and whose clients
+  decide what to show. GoF's own example keeps GoF's base classes: `DialogDirector` is an
+  `abc.ABC`, `Widget` holds the director, and `widget_changed` is a `match` with one case
+  per widget. The traffic officer makes its decisions while it holds a `threading.Lock`,
+  keeps the waiting cars in a `collections.deque`, and tells the next car through that
+  car's `threading.Event`, so no car polls. The tests count what an object holds with
+  `printed.held_by`. The docstrings name the GoF roles: Mediator, ConcreteMediator,
+  Colleague, ConcreteColleague.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -304,4 +332,6 @@ uv run python -m dev.kaldiroglu.visitor          # lists the Visitor runs
 uv run python -m dev.kaldiroglu.visitor checkout-problem-stage-two # runs one of them
 uv run python -m dev.kaldiroglu.chain_of_responsibility   # lists the Chain of Responsibility runs
 uv run python -m dev.kaldiroglu.chain_of_responsibility expense-problem-stage-three  # runs one of them
+uv run python -m dev.kaldiroglu.mediator         # lists the Mediator runs
+uv run python -m dev.kaldiroglu.mediator chat-two-ways            # runs one of them
 ```

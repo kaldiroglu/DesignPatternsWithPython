@@ -1,0 +1,61 @@
+@startuml "Mediator - Chat (Problem) - Class Diagram"
+skinparam linetype polyline
+skinparam nodesep 30
+skinparam class {
+  BackgroundColor<<spacer>> transparent
+  BorderColor<<spacer>> transparent
+  FontColor<<spacer>> transparent
+}
+hide <<spacer>> stereotype
+hide <<spacer>> circle
+skinparam classAttributeIconSize 0
+hide empty members
+title A private message: three attempts
+package "stage one: direct" {
+  class "direct.Member" as M1 {
+    - _others : list[Member]
+    + say(text)
+    + whisper(to : Member, text)
+  }
+  note bottom of M1
+    <b>Everyone holds everyone.</b>
+    4 members, 12 references.
+  end note
+}
+package "stage two: directory" {
+  class Directory {
+    + find(name) : Member | None
+  }
+  class "directory.Member" as M2 {
+    - _blocked : set[str]
+    + say(text)
+    + whisper(to : str, text)
+  }
+  note bottom of M2
+    <b>The sender applies the rules.</b>
+  end note
+}
+package "stage three: bus" {
+  class MessageBus {
+    + publish(message)
+  }
+  protocol Client {
+    + name : str
+    + on_message(message)
+  }
+  class ChatClient
+  class GuestClient
+  Client <|.. ChatClient
+  class " " as Spacer1 <<spacer>>
+  Client -[hidden]- Spacer1
+  Client <|.. GuestClient
+  note bottom of GuestClient
+    <b>Shows everything.</b>
+    A private message leaks.
+  end note
+}
+M1 -[hidden]right- Directory
+Directory -[hidden]right- MessageBus
+M2 --> Directory
+MessageBus o--> "*" Client
+@enduml
