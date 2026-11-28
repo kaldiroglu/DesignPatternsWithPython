@@ -1,0 +1,47 @@
+@startuml "Adapter - Electricity - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The object adapter — a Turkish appliance on an American socket
+
+protocol Appliance {
+  + set_power_source(power_source)
+  + start()
+  + stop()
+}
+class TurkishHomeAppliance <<Client>> {
+  + name : str
+}
+protocol TurkishPowerSource <<Target>> {
+  + provide_power_at_220v()
+  + turn_on()
+  + turn_off()
+}
+class USTurkishPowerAdapter <<Adapter>> {
+  - _us_power_source : USPowerSource
+  - _on : bool
+}
+protocol USPowerSource <<Adaptee>> {
+  + provide_power_at_110v()
+  + push_switch()
+}
+class USPowerProvider
+
+Appliance <|.. TurkishHomeAppliance
+TurkishPowerSource <|.. USTurkishPowerAdapter
+USPowerSource <|.. USPowerProvider
+TurkishHomeAppliance -right-> "1" TurkishPowerSource
+USTurkishPowerAdapter -right-> "1" USPowerSource
+
+note bottom of USTurkishPowerAdapter
+  <b>Two operations onto one toggle.</b>
+  The adapter must remember the state:
+  "on" twice would otherwise leave it off.
+end note
+
+note bottom of TurkishHomeAppliance
+  <b>It does not change.</b> It holds
+  a TurkishPowerSource, as before.
+end note
+@enduml

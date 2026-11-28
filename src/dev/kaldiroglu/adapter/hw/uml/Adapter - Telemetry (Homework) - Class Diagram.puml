@@ -1,0 +1,34 @@
+@startuml "Adapter - Telemetry (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 3 — two instruments, one pluggable adapter class
+
+protocol CelsiusSensor <<Target>> {
+  + name : str
+  + read_celsius() : float
+}
+class PluggableSensorAdapter <<Adapter>> {
+  - _name_fn : Callable[[], str]
+  - _celsius_fn : Callable[[], float]
+  + {static} of(instrument) : PluggableSensorAdapter
+}
+class FahrenheitProbe <<Adaptee>> {
+  + get_label() : str
+  + current_f() : float
+}
+class KelvinThermometer <<Adaptee>> {
+  + serial() : str
+  + kelvin() : float
+}
+
+CelsiusSensor <|.. PluggableSensorAdapter
+PluggableSensorAdapter ..> FahrenheitProbe : of(probe)
+PluggableSensorAdapter ..> KelvinThermometer : of(thermometer)
+
+note right of PluggableSensorAdapter
+  <b>Two functions, and no instrument.</b>
+  The conversions are written once, in of.
+end note
+@enduml

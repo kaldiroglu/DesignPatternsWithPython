@@ -1,0 +1,41 @@
+@startuml "Adapter - Electricity (Pluggable Delegate Objects) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Pluggable adapter, technique (b) — delegate objects
+
+class DelegatingPowerAdapter <<Adapter>> {
+  + delivery : PowerDelivery
+  + turn_on()
+  + turn_off()
+}
+protocol PowerDelivery {
+  + deliver()
+  + cut()
+}
+class USPowerDelivery {
+  + us : USPowerSource
+}
+class UKPowerDelivery {
+  + uk : UKPowerSource
+}
+class USPowerSource <<Adaptee>> {
+  + push_switch()
+}
+class UKPowerSource <<Adaptee>> {
+  + flip_toggle()
+}
+
+DelegatingPowerAdapter -right-> PowerDelivery
+PowerDelivery <|.. USPowerDelivery
+PowerDelivery <|.. UKPowerDelivery
+USPowerDelivery --> USPowerSource
+UKPowerDelivery --> UKPowerSource
+
+note bottom of DelegatingPowerAdapter
+  <b>One adapter class.</b>
+  A new socket needs a new
+  delivery, not a new adapter.
+end note
+@enduml

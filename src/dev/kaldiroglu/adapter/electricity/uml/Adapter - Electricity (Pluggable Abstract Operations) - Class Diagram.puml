@@ -1,0 +1,37 @@
+@startuml "Adapter - Electricity (Pluggable Abstract Operations) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Pluggable adapter, technique (a) — abstract operations
+
+abstract class PowerAdapter <<Adapter>> {
+  + turn_on() {final}
+  + turn_off() {final}
+  # {abstract} _deliver()
+  # {abstract} _cut()
+}
+class USTurkishPowerAdapter {
+  - _us_power_source : USPowerSource
+}
+class UKTurkishPowerAdapter {
+  - _uk_power_source : UKPowerSource
+}
+class USPowerSource <<Adaptee>> {
+  + push_switch()
+}
+class UKPowerSource <<Adaptee>> {
+  + flip_toggle()
+}
+
+PowerAdapter <|-- USTurkishPowerAdapter
+PowerAdapter <|-- UKTurkishPowerAdapter
+USTurkishPowerAdapter --> USPowerSource
+UKTurkishPowerAdapter --> UKPowerSource
+
+note right of PowerAdapter
+  turn_on and turn_off call the
+  narrow interface, _deliver and _cut.
+  <b>One subclass for each socket.</b>
+end note
+@enduml

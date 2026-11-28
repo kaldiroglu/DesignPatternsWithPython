@@ -1,0 +1,38 @@
+@startuml "Adapter - Electricity (Pluggable Functions) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Pluggable adapter, technique (c) — the narrow interface as two functions
+
+protocol TurkishPowerSource <<Target>> {
+  + turn_on()
+  + turn_off()
+}
+class PluggablePowerAdapter <<Adapter>> {
+  - _on_turn_on : Callable[[], None]
+  - _on_turn_off : Callable[[], None]
+  - _on : bool
+}
+class USPowerSource <<Adaptee>> {
+  + push_switch()
+}
+class UKPowerSource <<Adaptee>> {
+  + flip_toggle()
+}
+class KenyaPowerSource <<Adaptee>> {
+  + hakuna_matata()
+}
+
+TurkishPowerSource <|.. PluggablePowerAdapter
+PluggablePowerAdapter ..> USPowerSource : us.push_switch
+PluggablePowerAdapter ..> UKPowerSource : uk.flip_toggle
+PluggablePowerAdapter ..> KenyaPowerSource : kenya.hakuna_matata
+
+note right of PluggablePowerAdapter
+  <b>One class for every socket.</b>
+  It holds two functions. The run passes
+  bound methods, such as us.push_switch;
+  the class itself names no socket.
+end note
+@enduml

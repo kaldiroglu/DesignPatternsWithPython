@@ -1,0 +1,52 @@
+@startuml "Adapter - Drawing Editor (GoF) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's own example — Design Patterns, pp. 139-150
+
+class "drawing_editor()" as Editor <<Client>>
+protocol Shape <<Target>> {
+  + bounding_box() : BoundingBox
+  + create_manipulator() : Manipulator
+  + is_empty() : bool
+}
+class LineShape {
+  + start : Point
+  + end : Point
+}
+class "object_adapter.TextShape" as ObjectAdapter <<Adapter>> {
+  - _text_view : TextView
+}
+class "class_adapter.TextShape" as ClassAdapter <<Adapter>> {
+  + bounding_box() : BoundingBox
+  + create_manipulator() : Manipulator
+}
+class TextView <<Adaptee>> {
+  + get_origin() : Point
+  + get_extent() : Point
+  + is_empty() : bool
+}
+
+Editor -right-> "*" Shape
+Shape <|.. LineShape
+Shape <|.. ObjectAdapter
+Shape <|-- ClassAdapter
+TextView <|-- ClassAdapter
+ObjectAdapter -up-> "1" TextView
+Shape -[hidden]right- TextView
+LineShape -[hidden]right- ObjectAdapter
+ObjectAdapter -[hidden]right- ClassAdapter
+
+note bottom of ObjectAdapter
+  <b>Object adapter:</b> holds a TextView.
+  bounding_box is made from the
+  origin and the extent.
+end note
+
+note bottom of ClassAdapter
+  <b>Class adapter:</b> bases TextView,
+  then Shape. It inherits is_empty
+  and holds no TextView.
+end note
+@enduml

@@ -1,0 +1,32 @@
+@startuml "Adapter - Iteration (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 2 — an old cursor behind the iterator protocol
+
+protocol "Iterator[T]" as Iterator <<Target>> {
+  + __iter__() : Self
+  + __next__() : T
+}
+class "CursorIteratorAdapter[T]" as Adapter <<Adapter>> {
+  - _cursor : Cursor[T]
+  + remove()
+}
+protocol "Cursor[T]" as Cursor <<Adaptee>> {
+  + has_more_elements() : bool
+  + next_element() : T
+}
+class "ArrayCursor[T]" as ArrayCursor
+
+Iterator <|.. Adapter
+Cursor <|.. ArrayCursor
+Adapter -right-> "1" Cursor
+
+note bottom of Adapter
+  <b>Two methods become one.</b> ~__next~__
+  asks, then fetches, and raises StopIteration
+  at the end. remove has nothing to map onto,
+  so it raises TypeError.
+end note
+@enduml

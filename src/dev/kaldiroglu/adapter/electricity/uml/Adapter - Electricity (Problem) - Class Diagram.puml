@@ -1,0 +1,51 @@
+@startuml "Adapter - Electricity (Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The two designs that do not use the pattern
+
+package "problem1 - teach the appliance" {
+  protocol Appliance {
+    + set_power_source(power_source)
+    + start()
+    + stop()
+  }
+  class "TurkishHomeAppliance" as P1 {
+    - _power_source : TurkishPowerSource
+    - _us_power_source : USPowerSource
+    - _turkish_power_source : bool
+    + set_power_source(power_source)
+    + set_us_power_source(us_power_source)
+    + start()
+    + stop()
+  }
+  Appliance <|.. P1
+  note bottom of P1
+    <b>set_us_power_source is not on Appliance.</b>
+    The client must name this class.
+  end note
+}
+
+package "problem2 - subclass it" {
+  class "domain.TurkishHomeAppliance" as Parent {
+    + name : str
+    + set_power_source(power_source)
+    + start()
+    + stop()
+  }
+  class "TurkishHomeApplianceCompatibleWithUSPowerSource" as Compat {
+    - _us_power_source : USPowerSource
+    - _turkish_power_source : bool
+    + set_us_power_source(us_power_source)
+  }
+  Parent <|-- Compat
+  note bottom of Compat
+    <b>The name says two things.</b>
+    One class for each pair of an
+    appliance class and a socket.
+  end note
+}
+
+P1 -[hidden]right- Parent
+@enduml

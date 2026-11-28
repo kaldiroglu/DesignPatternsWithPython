@@ -1,0 +1,31 @@
+@startuml "Adapter - Electricity (Two-Way) - Class Diagram"
+skinparam nodesep 80
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The two-way adapter — one object, both sockets
+
+protocol TurkishPowerSource <<Target>> {
+  + provide_power_at_220v()
+  + turn_on()
+  + turn_off()
+}
+protocol USPowerSource <<Target>> {
+  + provide_power_at_110v()
+  + push_switch()
+}
+class TwoWayUSTurkishPowerAdapter <<Adapter>> {
+  - _power_source : USPowerSource | TurkishPowerSource
+  - _on : bool
+}
+
+TurkishPowerSource <|.. TwoWayUSTurkishPowerAdapter
+USPowerSource <|.. TwoWayUSTurkishPowerAdapter
+TurkishPowerSource -[hidden]right- USPowerSource
+
+note bottom of TwoWayUSTurkishPowerAdapter
+  <b>Both protocols, one object.</b> It holds a source
+  of either kind: a Turkish appliance uses it in the
+  United States, an American appliance in Turkey.
+end note
+@enduml

@@ -33,9 +33,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Chain of Responsibility | `expense` (main example), `gof`, `call_center`, `hw` |
 | Behavioral | Mediator | `chat` (main example), `gof`, `traffic`, `hw` |
 | Behavioral | Memento | `game` (main example), `gof`, `gui`, `hw` |
+| Structural | Adapter | `electricity` (main example), `gof`, `hw` |
 
-With Memento, every Behavioral pattern of the course is ported. The Structural and
-Creational patterns follow, one at a time.
+Every Behavioral pattern of the course is ported. The Structural patterns have begun,
+with Adapter; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -196,6 +197,20 @@ tests/memento/     test_game_problem.py, test_game_solution.py, test_constraint_
                    test_gui.py, test_homework.py, test_runner.py
 ```
 
+For Adapter:
+
+```
+src/dev/kaldiroglu/adapter/
+  __main__.py      the runner
+  electricity/     domain.py, problem1.py, problem2.py, power_adapter1.py, power_adapter2.py,
+                   class_adapter.py, two_way.py, pluggable_common.py, pluggable_abstract.py,
+                   pluggable_delegate.py, pluggable_functions.py
+  gof/             common.py, object_adapter.py, class_adapter.py, pluggable.py, editor.py
+  hw/              payments.py, iteration.py, telemetry.py
+tests/adapter/     test_electricity.py, test_drawing_editor.py, test_homework.py,
+                   test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -326,6 +341,20 @@ and `functools.partial` instead of command classes, and its runs print the same 
   `set_memento`. The GUI window holds its state as one frozen dataclass and changes it with
   `dataclasses.replace`, so its memento holds that value without a copy. The docstrings
   name the GoF roles: Originator, Memento, Caretaker.
+- **The Adapter's Target and Adaptee are protocols, marked `@runtime_checkable`.** An
+  object adapter, such as `USTurkishPowerAdapter`, does not inherit from the target: it has
+  the target's members and holds the adaptee in an attribute. A class adapter inherits from
+  two classes, the adaptee first and then the target protocol, so it holds no adaptee and
+  calls the methods it inherits; the order of the bases decides which `is_empty` it gets.
+  The two-way adapter has the members of both protocols, so `isinstance` accepts it as
+  both, and it chooses its side with a `match` on the source it holds. A pluggable adapter
+  is written three ways, as GoF's three techniques: an `abc.ABC` with abstract `_deliver`
+  and `_cut`, a delegate protocol, and an adapter that takes plain functions, such as the
+  bound method `us.push_switch`. The cursor homework's target is the iterator protocol
+  itself, so the adapted cursor works in a `for` loop, `list()` and `zip()`. A value, such
+  as `Point` or `BoundingBox`, is a frozen dataclass, and an error the adapter translates
+  is an exception such as `PaymentDeclinedError`, a `RuntimeError`. The docstrings name the
+  GoF roles: Target, Client, Adaptee, Adapter.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -368,4 +397,6 @@ uv run python -m dev.kaldiroglu.mediator         # lists the Mediator runs
 uv run python -m dev.kaldiroglu.mediator chat-two-ways            # runs one of them
 uv run python -m dev.kaldiroglu.memento          # lists the Memento runs
 uv run python -m dev.kaldiroglu.memento game-problem-copy         # runs one of them
+uv run python -m dev.kaldiroglu.adapter          # lists the Adapter runs
+uv run python -m dev.kaldiroglu.adapter electricity-power-adapter1  # runs one of them
 ```

@@ -1,0 +1,37 @@
+@startuml "Adapter - Drawing Editor (GoF Pluggable) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title One pluggable adapter class, two adaptees
+
+protocol Shape <<Target>> {
+  + bounding_box() : BoundingBox
+  + create_manipulator() : Manipulator
+  + is_empty() : bool
+}
+class PluggableShapeAdapter <<Adapter>> {
+  - _description : str
+  - _bounding_box_fn : Callable[[], BoundingBox]
+  - _is_empty_fn : Callable[[], bool]
+}
+class TextView <<Adaptee>> {
+  + get_origin() : Point
+  + get_extent() : Point
+  + is_empty() : bool
+}
+class Circle <<Adaptee>> {
+  + center : Point
+  + radius : float
+}
+
+Shape <|.. PluggableShapeAdapter
+PluggableShapeAdapter ..> TextView : text_box(text)
+PluggableShapeAdapter ..> Circle : circle_box(circle)
+
+note right of PluggableShapeAdapter
+  <b>The narrow interface is two functions:</b>
+  one for bounding_box, one for is_empty.
+  The class itself names neither adaptee.
+end note
+@enduml

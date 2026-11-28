@@ -1,0 +1,40 @@
+@startuml "Adapter - Electricity (Class Adapter) - Class Diagram"
+skinparam nodesep 80
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The class adapter — it inherits the adaptee instead of holding it
+
+protocol TurkishPowerSource <<Target>> {
+  + turn_on()
+  + turn_off()
+}
+class USPowerSource <<Adaptee>> {
+  - _live : bool
+  + is_live : bool
+  + push_switch()
+}
+class USTurkishPowerAdapter <<Adapter>> {
+  + turn_on()
+  + turn_off()
+}
+
+class TurkishHomeAppliance <<Client>> {
+  + name : str
+  + power : TurkishPowerSource
+  + start()
+  + stop()
+}
+
+USPowerSource <|-- USTurkishPowerAdapter
+TurkishPowerSource <|-- USTurkishPowerAdapter
+TurkishHomeAppliance -left-> TurkishPowerSource
+USPowerSource -[hidden]right- TurkishPowerSource
+
+note bottom of USTurkishPowerAdapter
+  <b>Two base classes:</b> USPowerSource first.
+  No adaptee attribute: turn_on and turn_off
+  call the inherited is_live and push_switch.
+  It is also a USPowerSource.
+end note
+@enduml

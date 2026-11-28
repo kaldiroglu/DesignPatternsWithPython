@@ -1,0 +1,43 @@
+@startuml "Adapter - Payments (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 1 — a payment gateway, and three differences
+
+protocol PaymentProcessor <<Target>> {
+  + charge(customer_id, amount : Decimal) : str
+  + refund(reference, amount : Decimal)
+}
+class LegacyGatewayAdapter <<Adapter>> {
+  - _gateway : LegacyGateway
+}
+class LegacyGateway <<Adaptee>> {
+  + call_count : int
+  + submit_txn(cust_id, amount_in_cents : int, out : list[str])
+  + reverse_txn(reference, amount_in_cents : int) : int
+}
+class PaymentDeclinedError {
+  + provider_code : int
+}
+class RuntimeError
+
+PaymentProcessor <|.. LegacyGatewayAdapter
+LegacyGatewayAdapter -right-> "1" LegacyGateway
+LegacyGatewayAdapter ..> PaymentDeclinedError : raises
+RuntimeError <|-- PaymentDeclinedError
+PaymentProcessor -[hidden]right- RuntimeError
+
+note bottom of LegacyGatewayAdapter
+  <b>Three differences:</b> only the first is names.
+  names: submit_txn becomes charge
+  data: a Decimal becomes whole cents
+  errors: status codes become an exception
+end note
+
+note bottom of LegacyGateway
+  The status goes into out[0] and the
+  reference into out[1]. The adapter is
+  where this stops.
+end note
+@enduml
