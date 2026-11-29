@@ -1,0 +1,58 @@
+@startuml "Flyweight - Book - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — the same example written twice
+
+package "wrong (not the pattern)" {
+  class WrongCharacter as "Character" {
+    + value : str
+    + upper_case : bool
+    + line : Line | None
+    + position : int
+  }
+  class BookFactory {
+    - _as : list[Character]
+    + create_character(c, upper_case) : Character
+  }
+  BookFactory ..> WrongCharacter : a new one every time
+}
+
+package "correct (the pattern)" {
+  class Character <<ConcreteFlyweight>> {
+    + raw_value : str
+    + upper_case : bool
+    + value : str
+  }
+  class CharacterFactory <<FlyweightFactory>> {
+    - _characters : dict[tuple[str, bool], Character]
+    + create_character(value, upper_case) : Character
+    + saved : int
+  }
+  class Line {
+    - _chars : list[Character]
+    + line[position] : Character
+  }
+  CharacterFactory ..> Character : one per letter and case
+  Line o-- Character : shared
+}
+
+note bottom of WrongCharacter
+  <b>The two faults go together.</b>
+  The factory never shares, and it
+  could not: the position is stored
+  here, and two "o"s would need it.
+end note
+
+note bottom of BookFactory
+  <b>The pool is never used.</b>
+  _as is never read or written.
+end note
+
+note bottom of Line
+  <b>The position is the index.</b>
+  It needs no attribute at all:
+  236 characters, 29 objects.
+end note
+@enduml

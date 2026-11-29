@@ -1,0 +1,42 @@
+@startuml "Flyweight - Log Sources (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — homework 2: many log lines, a few call sites
+
+class LogSource <<ConcreteFlyweight>> {
+  + logger : str
+  + class_name : str
+  + method_name : str
+  + file_name : str
+}
+
+class LogSourceRegistry <<FlyweightFactory>> {
+  - _sources : dict[tuple[str, str, str, str], LogSource]
+  + get(logger, class_name, method_name, file_name) : LogSource
+}
+
+class LogEvent <<frozen dataclass>> {
+  + source : LogSource
+  + at : datetime
+  + level : str
+  + message : str
+  + render() : str
+}
+
+class Logger {
+  + log(level, logger_name, class_name, method_name, file_name, message)
+}
+
+LogEvent --> LogSource : shared
+LogSourceRegistry ..> LogSource
+Logger --> LogSourceRegistry
+
+note right of LogSource
+  <b>The whole call site is the key.</b>
+  With the class alone as the key, a line
+  from save() would carry the source of
+  load(): 30,000 lines, 3 objects.
+end note
+@enduml

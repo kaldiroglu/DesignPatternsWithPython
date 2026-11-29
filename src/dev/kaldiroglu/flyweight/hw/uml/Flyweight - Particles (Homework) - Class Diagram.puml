@@ -1,0 +1,46 @@
+@startuml "Flyweight - Particles (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — homework 3: a million particles, four kinds
+
+class ParticleType <<ConcreteFlyweight>> {
+  + name, color : str
+  + mass : float
+  + lifetime_ticks : int
+  + sprite : bytes
+  + fall_per_frame : float
+  + render(x, y, age) : str
+}
+
+class ParticleFactory <<FlyweightFactory>> {
+  - _types : dict[tuple[str, str, float, int], ParticleType]
+  + get(name, color, mass, lifetime_ticks) : ParticleType
+}
+
+class ParticleSystem {
+  - _x, _y, _dx, _dy : array("d")
+  - _born : array("q")
+  - _types : list[ParticleType]
+  + spawn(kind, x, y, dx, dy)
+  + tick()
+  + position_of(index) : tuple[float, float]
+}
+
+ParticleSystem --> ParticleType : shared
+ParticleFactory ..> ParticleType
+
+note right of ParticleSystem
+  <b>The state that cannot be shared is numbers.</b>
+  Where each particle started, how fast, and
+  in which frame are kept in parallel arrays,
+  not in a million objects. The position is
+  computed from them when it is read.
+end note
+
+note bottom of ParticleType
+  <b>Four objects.</b>
+  1,000,000 particles share them.
+end note
+@enduml

@@ -38,9 +38,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Structural | Composite | `bom` (main example), `gof`, `graphic`, `file_system`, `hw` |
 | Structural | Decorator | `middleware` (main example), `toast`, `gof`, `stdlib_io`, `hw` |
 | Structural | Facade | `notification` (main example), `gof`, `logging_facade`, `hw` |
+| Structural | Flyweight | `forest` (main example), `gof`, `book`, `quote`, `pool`, `hw` |
 
 Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter, Bridge, Composite, Decorator and Facade; the rest of them, and then the Creational patterns, follow one at a time.
+with Adapter, Bridge, Composite, Decorator, Facade and Flyweight; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -283,6 +284,21 @@ tests/facade/      test_notification.py, test_compiler.py, test_logging_facade.p
                    test_homework.py, test_runner.py
 ```
 
+For Flyweight:
+
+```
+src/dev/kaldiroglu/flyweight/
+  __main__.py      the runner
+  forest/          problem.py, solution.py
+  gof/             glyphs.py, document.py
+  book/            wrong.py, correct.py
+  quote/           problem.py, solution.py
+  pool/            connections.py
+  hw/              tiles.py, log.py, particles.py
+tests/flyweight/   test_forest.py, test_glyphs.py, test_book.py, test_quote.py,
+                   test_pool.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -484,6 +500,27 @@ and `functools.partial` instead of command classes, and its runs print the same 
   Values such as `User`, `NotificationResult` and `OrderResult` are frozen dataclasses,
   and money is `Decimal`. The docstrings name the GoF roles: Facade, subsystem classes,
   Client.
+- **A Flyweight is a frozen dataclass with slots, compared by identity.** `TreeType`,
+  `Character`, `CharacterGlyph`, `Instrument`, `Tile`, `LogSource` and `ParticleType` are
+  declared `@dataclass(frozen=True, slots=True, eq=False)`: frozen, because thousands of
+  holders share one object; slots, so no attribute can be added to one by mistake and no
+  object carries a `__dict__`; and `eq=False`, so `==` is identity and cannot hide whether
+  the sharing happened. The factory is a class that keeps a `dict` from a tuple of the
+  whole intrinsic state, such as `(name, color)`, to the flyweight, and creates a
+  flyweight the first time its key is asked for. `len(factory)` counts the flyweights and
+  `factory.requests` the requests. A factory that loads a texture or a sprite loads it
+  itself, so its method takes the key and nothing else. The extrinsic state is passed in,
+  as `draw(x, y)`, or is an index in the client's list, as a character's position in its
+  line. A factory used from several threads, such as `InstrumentRegistry`, looks up and
+  inserts under a `threading.Lock`, and a different second definition raises `ValueError`.
+  The tests count objects with `len({id(x) for x in ...})` over objects that are all still
+  held, and a byte figure is the sum of the lengths of the `bytes` the flyweights hold. The
+  particles keep their state that cannot be shared in `array` objects of plain numbers,
+  and compute a position from the age when it is read. GoF's own example keeps GoF's
+  `Glyph` base class, with the child operations of Composite. The object pool, kept as the
+  counter-example, lends `PooledConnection`s from a `queue.Queue`, and a connection is a
+  context manager. The docstrings name the GoF roles: Flyweight, ConcreteFlyweight,
+  UnsharedConcreteFlyweight, FlyweightFactory, Client.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -536,4 +573,6 @@ uv run python -m dev.kaldiroglu.decorator        # lists the Decorator runs
 uv run python -m dev.kaldiroglu.decorator middleware-classic      # runs one of them
 uv run python -m dev.kaldiroglu.facade           # lists the Facade runs
 uv run python -m dev.kaldiroglu.facade notification              # runs one of them
+uv run python -m dev.kaldiroglu.flyweight        # lists the Flyweight runs
+uv run python -m dev.kaldiroglu.flyweight forest                  # runs one of them
 ```

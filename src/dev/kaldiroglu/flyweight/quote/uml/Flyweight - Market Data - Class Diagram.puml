@@ -1,0 +1,60 @@
+@startuml "Flyweight - Market Data - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — 100,000 ticks, four instruments
+
+package "problem" {
+  class ProblemQuote as "Quote" <<frozen dataclass>> {
+    + symbol, exchange, currency
+    + isin, sector, company_name
+    + tick_size, lot_size
+    + bid, ask, last, volume, timestamp
+  }
+  class Wire {
+    + decode(field) : str
+  }
+  Wire ..> ProblemQuote : a new string for each field of each tick
+}
+
+package "solution" {
+  class Quote <<frozen dataclass>> {
+    + instrument : Instrument
+    + bid, ask, last
+    + volume, timestamp
+  }
+  class Instrument <<ConcreteFlyweight>> {
+    + symbol, exchange, currency
+    + isin, sector, company_name
+    + tick_size, lot_size
+    + session_open, session_close
+  }
+  class InstrumentRegistry <<FlyweightFactory>> {
+    - _instruments : dict[tuple[str, str], Instrument]
+    + define(...) : Instrument
+    + get(symbol, exchange) : Instrument | None
+  }
+  Quote --> Instrument : shared
+  InstrumentRegistry ..> Instrument : one per symbol
+}
+
+note bottom of ProblemQuote
+  <b>13 attributes, 8 about the instrument.</b>
+  100,000 ticks hold
+  100,000 symbol objects.
+end note
+
+note bottom of Quote
+  <b>6 attributes.</b>
+  100,000 ticks hold
+  4 symbol objects.
+end note
+
+note right of InstrumentRegistry
+  <b>A different second definition is refused.</b>
+  define raises ValueError, and the
+  instrument its holders share
+  does not change.
+end note
+@enduml

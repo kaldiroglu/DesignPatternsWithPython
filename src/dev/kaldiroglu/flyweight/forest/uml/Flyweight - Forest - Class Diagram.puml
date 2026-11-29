@@ -1,0 +1,63 @@
+@startuml "Flyweight - Forest - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — 10,000 trees, and two textures
+
+package "problem" {
+  class ProblemTree as "Tree" <<frozen dataclass>> {
+    + x : int
+    + y : int
+    + name : str
+    + color : str
+    + texture : bytearray
+  }
+  note bottom of ProblemTree
+    <b>Every tree loads its own texture.</b>
+    Three of the five attributes are
+    the same on every oak:
+    10,000 trees, 10,000 loads.
+  end note
+}
+
+package "solution" {
+  class Tree <<frozen dataclass>> {
+    + x : int
+    + y : int
+    + tree_type : TreeType
+    + draw()
+  }
+  class TreeType <<ConcreteFlyweight>> {
+    + name : str
+    + color : str
+    + texture : bytes
+    + draw(x, y)
+  }
+  class TreeFactory <<FlyweightFactory>> {
+    - _types : dict[tuple[str, str], TreeType]
+    + get_type(name, color) : TreeType
+  }
+  class TextureLoader {
+    + load(kind) : bytes
+    + load_count : int
+  }
+  Tree --> TreeType : shared
+  TreeFactory ..> TreeType : one per kind
+  TreeFactory --> TextureLoader
+
+  note bottom of TreeType
+    <b>The position is passed in.</b>
+    draw(x, y) holds no position,
+    so one object draws 5,000 oaks:
+    10,000 trees, 2 loads.
+  end note
+
+  note bottom of TreeFactory
+    <b>get_type takes no texture.</b>
+    The factory loads it from the kind,
+    so no caller can pass a texture
+    that the key does not cover.
+  end note
+}
+@enduml

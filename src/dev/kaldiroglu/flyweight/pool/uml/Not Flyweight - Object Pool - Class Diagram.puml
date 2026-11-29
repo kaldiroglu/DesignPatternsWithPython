@@ -1,0 +1,39 @@
+@startuml "Not Flyweight - Object Pool - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Not a flyweight — an object pool, and why it is not one
+
+class ConnectionPool {
+  - _available : queue.Queue[PooledConnection]
+  + borrow(timeout) : PooledConnection | None
+  + release(connection)
+  + available : int
+}
+
+class PooledConnection {
+  + id : int
+  - _in_use : bool
+  + mark_in_use()
+  + mark_free() : bool
+  + query(sql) : str
+  + close()
+}
+
+ConnectionPool o-- PooledConnection
+
+note right of ConnectionPool
+  <b>A pool lends and takes back.</b>
+  A flyweight factory has no release,
+  because nothing is given back.
+end note
+
+note right of PooledConnection
+  <b>One holder at a time, and it changes.</b>
+  Two holders at once would be the bug.
+  A flyweight is held by everybody at
+  once, which is safe because it is frozen.
+  A pool saves time; a flyweight saves memory.
+end note
+@enduml

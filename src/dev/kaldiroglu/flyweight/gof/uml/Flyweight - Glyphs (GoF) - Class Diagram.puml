@@ -1,0 +1,69 @@
+@startuml "Flyweight - Glyphs (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — GoF's own example: a document editor
+
+abstract class Glyph <<Flyweight>> {
+  + {abstract} draw(window, context)
+  + insert(glyph)
+  + child(index) : Glyph | None
+  + child_count : int
+}
+
+class Row <<UnsharedConcreteFlyweight>> {
+  - _children : list[Glyph]
+}
+class CharacterGlyph <<ConcreteFlyweight>> {
+  + charcode : str
+  + draw(window, context)
+}
+class Column <<UnsharedConcreteFlyweight>> {
+  - _children : list[Glyph]
+}
+
+class GlyphFactory <<FlyweightFactory>> {
+  - _characters : dict[str, CharacterGlyph]
+  + create_character(c) : CharacterGlyph
+  + create_row() : Row
+  + create_column() : Column
+}
+
+class GlyphContext {
+  - _fonts : dict[int, Font]
+  + font : Font
+  + next(step=1)
+  + set_font(font, span=1)
+}
+
+class Font <<frozen dataclass>> {
+  + name : str
+}
+
+Glyph <|-- Row
+Glyph <|-- CharacterGlyph
+Glyph <|-- Column
+Row -[hidden]right- CharacterGlyph
+CharacterGlyph -[hidden]right- Column
+
+Row o-[norank]- Glyph : children
+Column o-[norank]- Glyph : children
+GlyphFactory .[norank].> CharacterGlyph : shares
+CharacterGlyph ..> GlyphContext : asks for the font
+GlyphContext o-- Font
+
+note bottom of CharacterGlyph
+  <b>One attribute.</b>
+  The character code, and nothing
+  about where it is or how it looks:
+  63 characters, 16 objects.
+end note
+
+note right of GlyphContext
+  <b>The font is extrinsic.</b>
+  It is kept here by position, so one
+  shared "i" is drawn in Times on one
+  line and in Courier on the next.
+end note
+@enduml

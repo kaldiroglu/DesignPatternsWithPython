@@ -1,0 +1,46 @@
+@startuml "Flyweight - Tile Map (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Flyweight — homework 1: 250,000 squares, five kinds of ground
+
+class Tile <<ConcreteFlyweight>> {
+  + terrain : str
+  + movement_cost : int
+  + sprite : bytes
+  + render(row, column) : str
+}
+
+class TileFactory <<FlyweightFactory>> {
+  - _tiles : dict[tuple[str, int], Tile]
+  + get(terrain, movement_cost) : Tile
+}
+
+class SpriteLoader {
+  + load(terrain) : bytes
+  + load_count : int
+}
+
+class GameMap {
+  - _squares : list[list[Tile | None]]
+  + map[row, column] : Tile
+  + row_movement_cost(row) : int
+}
+
+GameMap --> Tile : one reference per square
+TileFactory ..> Tile
+TileFactory --> SpriteLoader
+
+note right of GameMap
+  <b>A square holds a reference, not a sprite.</b>
+  The map costs one reference per square,
+  whatever the artwork weighs:
+  250,000 squares, 5 tiles, 5 loads.
+end note
+
+note bottom of TileFactory
+  <b>get takes no sprite.</b>
+  The factory loads it from the terrain.
+end note
+@enduml
