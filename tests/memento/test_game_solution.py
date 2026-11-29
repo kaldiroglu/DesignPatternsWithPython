@@ -2,6 +2,7 @@
 Memento and `Game` the Caretaker.
 """
 
+import re
 from dataclasses import FrozenInstanceError, fields
 
 import pytest
@@ -67,8 +68,10 @@ def test_the_checkpoint_is_closed() -> None:
     checkpoint = player.save()
     with pytest.raises(FrozenInstanceError):
         checkpoint._health = 999  # type: ignore[misc]
-    assert "sword" not in repr(checkpoint)
-    assert "100" not in repr(checkpoint)
+    # The default repr ends with the object's address, and an address can hold "100".
+    shown = re.sub(r" at 0x[0-9a-f]+", "", repr(checkpoint))
+    assert "sword" not in shown
+    assert "100" not in shown
     assert player.save() != player.save(), "== does not compare what two saves hold"
 
 
