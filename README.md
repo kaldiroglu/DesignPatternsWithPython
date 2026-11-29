@@ -35,9 +35,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Memento | `game` (main example), `gof`, `gui`, `hw` |
 | Structural | Adapter | `electricity` (main example), `gof`, `hw` |
 | Structural | Bridge | `notifications` (main example), `file`, `shape`, `basic`, `violation`, `gof`, `retrofit`, `hw` |
+| Structural | Composite | `bom` (main example), `gof`, `graphic`, `file_system`, `hw` |
 
 Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter and Bridge; the rest of them, and then the Creational patterns, follow one at a time.
+with Adapter, Bridge and Composite; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -231,6 +232,22 @@ tests/bridge/      test_notifications_problem.py, test_notifications_solution.py
                    test_retrofit.py, test_homework.py, test_runner.py
 ```
 
+For Composite:
+
+```
+src/dev/kaldiroglu/composite/
+  __main__.py      the runner
+  bom/             domain.py, problem.py, solution.py, product_catalog.py
+  gof/             graphics.py, equipment.py
+  graphic/         shapes.py
+  file_system/     storage.py, elements.py, disk_report.py
+  hw/              org_chart.py, expression.py, survey_form.py
+tests/composite/   test_bom_problem.py, test_bom_solution.py, test_bom_comparison.py,
+                   test_gof_graphics.py, test_gof_equipment.py, test_graphic.py,
+                   test_file_system.py, test_homework.py, test_child_management.py,
+                   test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -388,6 +405,18 @@ and `functools.partial` instead of command classes, and its runs print the same 
   factory as `type ChannelFactory = Callable[[Recipient], NotificationChannel]`, so a
   function or any object with `__call__` will do. The docstrings name the GoF roles:
   Abstraction, RefinedAbstraction, Implementor, ConcreteImplementor.
+- **A Composite is iterable.** `iter(assembly)` gives its lines, `iter(directory)` its
+  elements and `iter(canvas)` its shapes, and `len()` counts them. A list of children is
+  handed out as a tuple, so a caller cannot change the tree through it, and a walk of the
+  whole tree is a generator: `Directory.walk()` uses `yield from`. Each example keeps the
+  side of GoF implementation issue 4 (declaring the child management operations) that the
+  course gives it. The bill of materials, the shapes and the file system are on the safe
+  side: `add` is on the composite only, and mypy refuses `add` on a leaf. GoF's graphics and
+  equipment and the survey form are on the transparent side: `add` is on the Component, and
+  on a leaf it raises `TypeError` when it runs. `tests/composite/test_child_management.py`
+  runs mypy on both kinds of call. The bill of materials keeps its roll-ups and clears them
+  up through its parents when a line changes; the file system keeps each directory's size
+  the same way. The docstrings name the GoF roles: Component, Leaf, Composite, Client.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -434,4 +463,6 @@ uv run python -m dev.kaldiroglu.adapter          # lists the Adapter runs
 uv run python -m dev.kaldiroglu.adapter electricity-power-adapter1  # runs one of them
 uv run python -m dev.kaldiroglu.bridge           # lists the Bridge runs
 uv run python -m dev.kaldiroglu.bridge notifications-combinations  # runs one of them
+uv run python -m dev.kaldiroglu.composite        # lists the Composite runs
+uv run python -m dev.kaldiroglu.composite bom-roll-ups            # runs one of them
 ```

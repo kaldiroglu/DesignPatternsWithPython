@@ -1,0 +1,64 @@
+@startuml "Composite - File System - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Composite — a file system, child management on the Composite
+
+protocol Storage <<Component>> {
+  + name : str
+  + size : int
+  + count : int
+  + last_modified : datetime
+  + largest : Storage | None
+  + find(wanted) : Storage | None
+  + find_all(test) : tuple[Storage, ...]
+  + render(indent) : str
+  + rename(new_name)
+  + save()
+  + delete()
+  + copy() : Storage
+  + move(target : Directory)
+}
+abstract class StorageElement {
+  + parent : Directory | None
+  + path : str
+  + touch(when)
+}
+protocol StorageContainer {
+  + add(element)
+  + remove(element)
+  + elements : tuple
+  + walk() : Iterator
+}
+class File <<Leaf>>
+abstract class Link <<Leaf>> {
+  + target : Storage
+}
+class Alias <<Leaf>>
+class ShortCut <<Leaf>>
+class Directory <<Composite>> {
+  + {classifier} recomputations : int
+}
+class DiskReport <<Client>> {
+  + root : Storage
+}
+
+Storage <|.. StorageElement
+StorageElement <|-- File
+StorageElement <|-- Link
+StorageElement <|-- Directory
+Link <|-- Alias
+Link <|-- ShortCut
+StorageContainer <|.. Directory
+DiskReport -right-> "1" Storage : root
+
+note bottom of Directory
+  <b>Kept total size.</b> A change
+  clears it up through the parents.
+end note
+note bottom of Link
+  64 bytes of its own, not the
+  size of its target.
+end note
+@enduml

@@ -1,0 +1,40 @@
+@startuml "Composite - Graphics (GoF) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Motivation — graphics, child management on the Component
+
+abstract class Graphic <<Component>> {
+  + {abstract} draw(at : Point)
+  + add(child)
+  + remove(child)
+  + get_child(index) : Graphic
+  + children : tuple[Graphic, ...]
+  + is_composite : bool
+}
+class Line <<Leaf>> {
+  + length : int
+}
+class Rectangle <<Leaf>> {
+  + width : int
+  + height : int
+}
+class Text <<Leaf>> {
+  + content : str
+}
+class Picture <<Composite>> {
+  + name : str
+}
+
+Graphic <|-- Line
+Graphic <|-- Rectangle
+Graphic <|-- Text
+Graphic <|-- Picture
+
+note bottom of Picture
+  <b>draw passes the call to each child.</b>
+  add, remove and get_child work here;
+  on a leaf they raise TypeError.
+end note
+@enduml

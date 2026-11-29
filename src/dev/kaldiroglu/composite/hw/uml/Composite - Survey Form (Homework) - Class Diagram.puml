@@ -1,0 +1,30 @@
+@startuml "Composite - Survey Form (Homework) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 3 — a survey form, child management on the Component
+
+protocol FormElement <<Component>> {
+  + title : str
+  + validate() : tuple[str, ...]
+  + question_count : int
+  + answered_count : int
+  + render(indent) : str
+  + add(element)
+}
+class Question <<Leaf>> {
+  + required : bool
+  + answer : str | None
+}
+class Section <<Composite>>
+
+FormElement <|.. Question
+FormElement <|.. Section
+Section o-[norank]-> "*" FormElement : children
+
+note bottom of Question
+  <b>add raises TypeError.</b>
+  A type checker accepts the call.
+end note
+@enduml

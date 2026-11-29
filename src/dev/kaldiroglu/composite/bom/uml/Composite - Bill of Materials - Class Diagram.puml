@@ -1,0 +1,56 @@
+@startuml "Composite - Bill of Materials - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Composite — a bill of materials, child management on the Composite
+
+abstract class BomComponent <<Component>> {
+  + part_number : str
+  + name : str
+  + {abstract} total_cost : Money
+  + {abstract} total_weight_grams : int
+  + {abstract} part_count : int
+  + lines : tuple[BomLine, ...]
+  + is_assembly : bool
+  + to_tree() : str
+}
+class Part <<Leaf>> {
+  + unit_cost : Money
+}
+class Service <<Leaf>> {
+  + fee : Money
+}
+class Assembly <<Composite>> {
+  + assembly_cost : Money
+  + parents : tuple[Assembly, ...]
+  + add(component, quantity) : Self
+  + remove(component) : bool
+  + change_quantity(component, quantity)
+}
+class BomLine {
+  + component : BomComponent
+  + quantity : int
+  + extended_cost : Money
+}
+
+BomComponent <|-- Part
+BomComponent <|-- Service
+BomComponent <|-- Assembly
+BomComponent -[hidden]right- BomLine
+Part -[hidden]right- Service
+Service -[hidden]right- Assembly
+Assembly *-[norank]-> "*" BomLine : lines
+BomLine -[norank]-> "1" BomComponent : component
+
+note bottom of Assembly
+  <b>Kept totals.</b> A change clears
+  them up through every parent.
+  add refuses a cycle.
+end note
+note bottom of BomLine
+  <b>The quantity is on the line.</b>
+  One wheel object, on one line
+  with quantity 2.
+end note
+@enduml

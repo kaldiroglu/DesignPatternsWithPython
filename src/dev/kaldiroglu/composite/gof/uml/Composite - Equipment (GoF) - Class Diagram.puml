@@ -1,0 +1,42 @@
+@startuml "Composite - Equipment (GoF) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Sample Code — equipment, child management on the Component
+
+abstract class Equipment <<Component>> {
+  + name : str
+  + {abstract} power : int
+  + {abstract} net_price : Currency
+  + {abstract} discount_price : Currency
+  + add(part)
+  + remove(part)
+  + __iter__()
+}
+class FloppyDisk <<Leaf>>
+class Card <<Leaf>>
+class CompositeEquipment <<Composite>> {
+  + own_power : int
+  + own_net_price : Currency
+  + own_discount_rate : Decimal
+  + parts : tuple[Equipment, ...]
+}
+class Chassis
+class Cabinet
+class Bus
+
+Equipment <|-- FloppyDisk
+Equipment <|-- Card
+Equipment <|-- CompositeEquipment
+CompositeEquipment <|-- Chassis
+CompositeEquipment <|-- Cabinet
+CompositeEquipment <|-- Bus
+
+note right of CompositeEquipment
+  <b>The sum is written once.</b>
+  Each subclass gives its own
+  share; a leaf's add raises
+  TypeError.
+end note
+@enduml

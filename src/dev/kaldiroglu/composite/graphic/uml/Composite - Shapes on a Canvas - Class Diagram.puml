@@ -1,0 +1,45 @@
+@startuml "Composite - Shapes on a Canvas - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Composite — shapes on a canvas, child management on the Composite
+
+protocol Graphic <<Component>> {
+  + draw()
+  + erase()
+  + paint()
+  + shape_count : int
+}
+class GraphicObject {
+  + name : str
+  + color : str
+  + noun : str
+}
+protocol CompositeGraphic {
+  + add_graphic(graphic)
+  + remove_graphic(graphic)
+  + graphics : tuple[Graphic, ...]
+  + list_graphic()
+}
+class Circle <<Leaf>>
+class Ellipse <<Leaf>>
+class Triangle <<Leaf>>
+class Rectangle <<Leaf>>
+class Canvas <<Composite>>
+
+Graphic <|.. GraphicObject
+GraphicObject <|-- Circle
+GraphicObject <|-- Ellipse
+GraphicObject <|-- Triangle
+GraphicObject <|-- Rectangle
+GraphicObject <|-- Canvas
+CompositeGraphic <|.. Canvas
+
+note bottom of Canvas
+  <b>Only a canvas has add_graphic.</b>
+  A type checker refuses it on a
+  circle, so code that builds a tree
+  must hold a Canvas.
+end note
+@enduml

@@ -1,0 +1,35 @@
+@startuml "Composite - Org Chart (Homework) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 1 — an org chart, and one person under two managers
+
+protocol Employee <<Component>> {
+  + name : str
+  + total_cost : int
+  + headcount : int
+  + render(indent) : str
+}
+class IndividualContributor <<Leaf>> {
+  + role : str
+  + salary : int
+}
+class Manager <<Composite>> {
+  + role : str
+  + salary : int
+  + add(report) : Self
+  + reports : tuple[Employee, ...]
+  + distinct_headcount : int
+}
+
+Employee <|.. IndividualContributor
+Employee <|.. Manager
+Manager o-[norank]-> "*" Employee : reports
+
+note bottom of Manager
+  <b>Shared, the chart is a graph.</b>
+  headcount counts Cem twice;
+  distinct_headcount counts him once.
+end note
+@enduml

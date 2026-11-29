@@ -1,0 +1,49 @@
+@startuml "Composite - Bill of Materials (Problem) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — a part and an assembly with no common type
+
+class Assembly {
+  + part_number : str
+  + name : str
+  + assembly_cost : Money
+  + assembly_weight_grams : int
+  + parts : list[Part]
+  + sub_assemblies : list[Assembly]
+  + add_part(part, quantity)
+  + add_sub_assembly(sub_assembly)
+}
+class Part {
+  + part_number : str
+  + name : str
+  + unit_cost : Money
+  + weight_grams : int
+}
+class Service {
+  + part_number : str
+  + name : str
+  + fee : Money
+}
+class "problem (module)" as functions <<functions>> {
+  + naive_total_cost(node : object) : Money
+  + naive_part_count(node : object) : int
+  + naive_total_weight_grams(node : object) : int
+  + naive_shipping_estimate(node : object) : Money
+}
+
+Assembly o--> "*" Part : parts
+Assembly o--> "*" Assembly : sub_assemblies
+functions ..> Assembly
+functions ..> Part
+Part -[hidden]right- Service
+
+note right of functions
+  <b>The same walk, three times.</b>
+  Each function tests the type and
+  walks both lists. A Service fits
+  in no list, and each walk raises
+  ValueError for it.
+end note
+@enduml

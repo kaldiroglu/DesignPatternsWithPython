@@ -1,7 +1,8 @@
 """A small bill of materials, the city bicycle of the Composite course, for homework 1.
 
 Only what the homework needs is here: parts, services and assemblies, and the lines that
-join them. Costs, weights and the roll-ups of the Composite example are left out.
+join them. Costs, weights and the roll-ups of the Composite example are left out; the
+whole example is in `dev.kaldiroglu.composite.bom`.
 """
 
 from dataclasses import dataclass
