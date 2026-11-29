@@ -1,0 +1,25 @@
+@startuml "Bridge - Notifications (Problem Class Per Pair) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage two — a class for every pair of kind and channel
+
+class UrgentEmailNotification {
+  + send(to, message)
+}
+class UrgentSmsNotification {
+  + send(to, message)
+}
+class DigestEmailNotification {
+  + send(to, message)
+}
+UrgentEmailNotification -[hidden]right- UrgentSmsNotification
+UrgentSmsNotification -[hidden]right- DigestEmailNotification
+
+note bottom of UrgentSmsNotification
+  <b>The retry is written once per channel.</b>
+  3 kinds x 3 channels = 9 classes;
+  a fourth channel is 3 more.
+end note
+@enduml

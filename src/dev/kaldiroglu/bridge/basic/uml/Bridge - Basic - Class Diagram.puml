@@ -1,0 +1,30 @@
+@startuml "Bridge - Basic - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The Bridge — the four roles
+
+abstract class AnAbstraction <<Abstraction>> {
+  + implementation : AnAbstractionImplementation
+  + {abstract} do_it()
+}
+class ASubAbstraction <<RefinedAbstraction>>
+class AnotherSubAbstraction <<RefinedAbstraction>>
+protocol AnAbstractionImplementation <<Implementor>> {
+  + doing_it()
+}
+class AConcreteImplementation1 <<ConcreteImplementor>>
+class AConcreteImplementation2 <<ConcreteImplementor>>
+
+AnAbstraction <|-- ASubAbstraction
+AnAbstraction <|-- AnotherSubAbstraction
+AnAbstractionImplementation <|.. AConcreteImplementation1
+AnAbstractionImplementation <|.. AConcreteImplementation2
+AnAbstraction -right-> "1" AnAbstractionImplementation : implementation
+
+note top of AnAbstraction
+  <b>2 + 2 = 4 classes, 4 combinations.</b>
+  A third implementation costs 1.
+end note
+@enduml

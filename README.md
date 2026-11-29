@@ -34,9 +34,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Behavioral | Mediator | `chat` (main example), `gof`, `traffic`, `hw` |
 | Behavioral | Memento | `game` (main example), `gof`, `gui`, `hw` |
 | Structural | Adapter | `electricity` (main example), `gof`, `hw` |
+| Structural | Bridge | `notifications` (main example), `file`, `shape`, `basic`, `violation`, `gof`, `retrofit`, `hw` |
 
 Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter; the rest of them, and then the Creational patterns, follow one at a time.
+with Adapter and Bridge; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -211,6 +212,25 @@ tests/adapter/     test_electricity.py, test_drawing_editor.py, test_homework.py
                    test_runner.py
 ```
 
+For Bridge:
+
+```
+src/dev/kaldiroglu/bridge/
+  __main__.py      the runner
+  notifications/   domain.py, switching.py, class_per_pair.py, inherited_channel.py,
+                   classic.py, factory.py, shared.py
+  file/            stores.py, switching.py, class_per_pair.py, inherited_store.py, solution.py
+  shape/           problem.py, solution.py
+  basic/           problem.py, pattern.py
+  violation/       override.py
+  gof/             common.py, problem.py, solution.py
+  retrofit/        reports.py
+  hw/              statement_run.py, payment_desk.py, route_planner.py
+tests/bridge/      test_notifications_problem.py, test_notifications_solution.py,
+                   test_file.py, test_shapes.py, test_violation.py, test_window.py,
+                   test_retrofit.py, test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -355,6 +375,19 @@ and `functools.partial` instead of command classes, and its runs print the same 
   as `Point` or `BoundingBox`, is a frozen dataclass, and an error the adapter translates
   is an exception such as `PaymentDeclinedError`, a `RuntimeError`. The docstrings name the
   GoF roles: Target, Client, Adaptee, Adapter.
+- **The Bridge's Implementor is a protocol, marked `@runtime_checkable`; the Abstraction is
+  a base class that holds it in a public attribute.** `Notification` holds its
+  `NotificationChannel` in `channel`, `FileManager` its `FileProvider` in `provider`, and
+  GoF's `Window` its `WindowImp` in `imp`, so the implementor of an object that exists
+  changes with one assignment. A concrete implementor inherits nothing from the protocol;
+  where two of them share code for the runs, as the three document stores do, they share a
+  plain base class that is not part of the pattern. Each class count a run prints as a figure,
+  such as 3 kinds x 3 channels = 9, is counted from the classes with `__subclasses__()` or
+  from the enums with `len()`, and the counts written in words, such as "a fourth store is
+  two more", are checked by a test against the same classes. The factory variation types its
+  factory as `type ChannelFactory = Callable[[Recipient], NotificationChannel]`, so a
+  function or any object with `__call__` will do. The docstrings name the GoF roles:
+  Abstraction, RefinedAbstraction, Implementor, ConcreteImplementor.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -399,4 +432,6 @@ uv run python -m dev.kaldiroglu.memento          # lists the Memento runs
 uv run python -m dev.kaldiroglu.memento game-problem-copy         # runs one of them
 uv run python -m dev.kaldiroglu.adapter          # lists the Adapter runs
 uv run python -m dev.kaldiroglu.adapter electricity-power-adapter1  # runs one of them
+uv run python -m dev.kaldiroglu.bridge           # lists the Bridge runs
+uv run python -m dev.kaldiroglu.bridge notifications-combinations  # runs one of them
 ```

@@ -1,0 +1,37 @@
+@startuml "Bridge - Shapes (Problem) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — a class for every shape on every device
+
+abstract class Shape {
+  + name : str
+  + {abstract} draw()
+  + {abstract} erase()
+}
+abstract class Circle
+abstract class Rectangle
+abstract class Triangle
+class CircleMacOS
+class CircleXWindows
+class RectangleMacOS
+class RectangleXWindows
+class TriangleMacOS
+class TriangleXWindows
+
+Shape <|-- Circle
+Shape <|-- Rectangle
+Shape <|-- Triangle
+Circle <|-- CircleMacOS
+Circle <|-- CircleXWindows
+Rectangle <|-- RectangleMacOS
+Rectangle <|-- RectangleXWindows
+Triangle <|-- TriangleMacOS
+Triangle <|-- TriangleXWindows
+
+note top of Shape
+  <b>3 kinds x 2 devices = 6 leaf classes.</b>
+  The device is the class, so it cannot change.
+end note
+@enduml

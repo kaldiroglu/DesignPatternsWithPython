@@ -1,0 +1,37 @@
+@startuml "Bridge - Window (GoF Problem) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Motivation — the platform as a superclass
+
+abstract class Window {
+  + platform : str
+  + {abstract} draw_rect(canvas, x, y, w, h)
+  + {abstract} draw_text(canvas, x, y, text)
+  + render()
+}
+class XWindow
+class PMWindow
+abstract class IconWindow
+abstract class TransientWindow
+class XIconWindow
+class PMIconWindow
+class XTransientWindow
+class PMTransientWindow
+
+Window <|-- XWindow
+Window <|-- PMWindow
+Window <|-- IconWindow
+Window <|-- TransientWindow
+IconWindow <|-- XIconWindow
+IconWindow <|-- PMIconWindow
+TransientWindow <|-- XTransientWindow
+TransientWindow <|-- PMTransientWindow
+
+note top of Window
+  <b>3 window kinds x 2 platforms = 6 leaves.</b>
+  GoF Motivation drawback 2 (p. 152):
+  "It makes client code platform-dependent."
+end note
+@enduml

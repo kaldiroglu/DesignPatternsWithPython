@@ -1,0 +1,45 @@
+@startuml "Bridge - Shapes - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The Bridge — three shapes over two drawing devices
+
+abstract class Shape <<Abstraction>> {
+  + name : str
+  + drawer : ShapeDrawer
+  + {abstract} draw()
+  + {abstract} erase()
+}
+class Circle <<RefinedAbstraction>>
+class Rectangle <<RefinedAbstraction>>
+class Triangle <<RefinedAbstraction>>
+protocol ShapeDrawer <<Implementor>> {
+  + draw_line(x1, y1, x2, y2)
+  + draw_arc(center_x, center_y, radius, start_degrees, sweep_degrees)
+  + clear(x, y, width, height)
+}
+abstract class AbstractShapeDrawer {
+  + name : str
+  + calls : tuple
+  + reset_calls()
+}
+class MacOSDrawer <<ConcreteImplementor>>
+class XWindowsDrawer <<ConcreteImplementor>> {
+  + SEGMENTS = 16
+}
+
+Shape <|-- Circle
+Shape <|-- Rectangle
+Shape <|-- Triangle
+ShapeDrawer <|.. AbstractShapeDrawer
+AbstractShapeDrawer <|-- MacOSDrawer
+AbstractShapeDrawer <|-- XWindowsDrawer
+Shape -right-> "1" ShapeDrawer : drawer
+
+note bottom of XWindowsDrawer
+  <b>No arc call on this device.</b>
+  A circle becomes 16 lines,
+  as GoF's PM window builds a rectangle.
+end note
+@enduml

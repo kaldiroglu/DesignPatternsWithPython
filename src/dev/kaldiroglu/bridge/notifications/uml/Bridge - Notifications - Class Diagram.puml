@@ -1,0 +1,45 @@
+@startuml "Bridge - Notifications - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The Bridge — three notification kinds over three channels
+
+abstract class Notification <<Abstraction>> {
+  + channel : NotificationChannel
+  + {abstract} notify(to, message)
+  # _dispatch(to, message, attempts)
+  # _fit(body)
+}
+class SimpleNotification <<RefinedAbstraction>>
+class UrgentNotification <<RefinedAbstraction>> {
+  + max_attempts : int
+}
+class DigestNotification <<RefinedAbstraction>> {
+  + add(message)
+  + flush(to)
+}
+protocol NotificationChannel <<Implementor>> {
+  + name : str
+  + max_body_length : int
+  + supports_subject : bool
+  + address_of(recipient)
+  + deliver(address, subject, body)
+}
+class EmailChannel <<ConcreteImplementor>>
+class SmsChannel <<ConcreteImplementor>>
+class PushChannel <<ConcreteImplementor>>
+
+Notification <|-- SimpleNotification
+Notification <|-- UrgentNotification
+Notification <|-- DigestNotification
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. SmsChannel
+NotificationChannel <|.. PushChannel
+Notification -right-> "1" NotificationChannel : channel
+
+note top of Notification
+  <b>The bridge is one attribute.</b>
+  3 + 3 classes give 9 combinations.
+end note
+@enduml

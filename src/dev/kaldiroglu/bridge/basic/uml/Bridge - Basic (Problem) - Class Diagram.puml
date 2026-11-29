@@ -1,0 +1,29 @@
+@startuml "Bridge - Basic (Problem) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — the implementation is a subclass
+
+abstract class AnAbstraction {
+  + {abstract} do_it()
+}
+class ASubAbstraction
+class AnotherSubAbstraction
+class AConcreteImplementation1
+class AConcreteImplementation2
+class AnotherConcreteImplementation1
+class AnotherConcreteImplementation2
+
+AnAbstraction <|-- ASubAbstraction
+AnAbstraction <|-- AnotherSubAbstraction
+ASubAbstraction <|-- AConcreteImplementation1
+ASubAbstraction <|-- AConcreteImplementation2
+AnotherSubAbstraction <|-- AnotherConcreteImplementation1
+AnotherSubAbstraction <|-- AnotherConcreteImplementation2
+
+note top of AnAbstraction
+  <b>2 x 2 = 4 leaves, plus 2 refinements.</b>
+  A third implementation costs 2 more.
+end note
+@enduml

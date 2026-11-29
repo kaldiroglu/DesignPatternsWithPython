@@ -1,0 +1,42 @@
+@startuml "Bridge - Payment Desk (Homework) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 2 — payment kinds over three providers
+
+abstract class Payment <<Abstraction>> {
+  + provider : PaymentProvider
+  + {abstract} collect(amount)
+}
+class OneOffPayment <<RefinedAbstraction>>
+class InstallmentPlan <<RefinedAbstraction>> {
+  + installments : int
+}
+class Refund <<RefinedAbstraction>> {
+  + original_reference : str
+}
+protocol PaymentProvider <<Implementor>> {
+  + name : str
+  + authorize(amount)
+  + capture(authorization)
+  + refund(amount, reference)
+}
+class BankGateway <<ConcreteImplementor>>
+class Wallet <<ConcreteImplementor>>
+class CashDrawer <<ConcreteImplementor>>
+
+Payment <|-- OneOffPayment
+Payment <|-- InstallmentPlan
+Payment <|-- Refund
+PaymentProvider <|.. BankGateway
+PaymentProvider <|.. Wallet
+PaymentProvider <|.. CashDrawer
+Payment -right-> "1" PaymentProvider : provider
+
+note bottom of CashDrawer
+  <b>Cash has no second step.</b>
+  authorize returns a settled
+  authorization, and capture still works.
+end note
+@enduml

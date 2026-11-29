@@ -1,0 +1,38 @@
+@startuml "Bridge - Retrofit - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title A required report format over an engine that already works
+
+abstract class RegulatoryReport <<Abstraction>> {
+  + engine : VendorClient
+  + submit(period)
+  # {abstract} _statement_for(period)
+  # _decorate_rows(rows)
+}
+class QuarterlyReport <<RefinedAbstraction>>
+class AuditedReport <<RefinedAbstraction>>
+protocol VendorClient <<Implementor>> {
+  + name : str
+  + open(database)
+  + pull(handle, statement)
+  + release(handle)
+}
+class LegacyEngine <<ConcreteImplementor>> {
+  + open_sessions : int
+  + report_directly(statement)
+}
+class PurchasedEngine <<ConcreteImplementor>>
+
+RegulatoryReport <|-- QuarterlyReport
+RegulatoryReport <|-- AuditedReport
+VendorClient <|.. LegacyEngine
+VendorClient <|.. PurchasedEngine
+RegulatoryReport -right-> "1" VendorClient : engine
+
+note bottom of LegacyEngine
+  <b>Its own callers do not change.</b>
+  report_directly still works.
+end note
+@enduml

@@ -1,0 +1,30 @@
+@startuml "Bridge - Files (Problem Switch) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage one — one class with a match on each axis
+
+enum Department {
+  FINANCE
+  INSURANCE
+  + retained_versions : int
+}
+enum Store {
+  EVERNOTE
+  SHAREPOINT
+  FILENET
+}
+class SwitchingFileManager {
+  - _stores : VendorStores
+  + save(department, store, path, content)
+}
+SwitchingFileManager ..> Department
+SwitchingFileManager ..> Store
+
+note bottom of SwitchingFileManager
+  <b>2 departments x 3 stores = 6 branches.</b>
+  The retention rule is in five of them:
+  insurance on FileNet keeps every version.
+end note
+@enduml

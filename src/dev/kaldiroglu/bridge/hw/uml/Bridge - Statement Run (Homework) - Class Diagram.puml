@@ -1,0 +1,39 @@
+@startuml "Bridge - Statement Run (Homework) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 1 — three documents over three media
+
+abstract class Document <<Abstraction>> {
+  + medium : Medium
+  + render()
+  # {abstract} _body()
+}
+class Invoice <<RefinedAbstraction>>
+class AccountStatement <<RefinedAbstraction>>
+class DunningLetter <<RefinedAbstraction>>
+protocol Medium <<Implementor>> {
+  + heading(level, text)
+  + field(label, value)
+  + row(*cells)
+  + total(label, amount)
+  + output : str
+}
+class HtmlMedium <<ConcreteImplementor>>
+class PlainTextMedium <<ConcreteImplementor>>
+class SpokenMedium <<ConcreteImplementor>>
+
+Document <|-- Invoice
+Document <|-- AccountStatement
+Document <|-- DunningLetter
+Medium <|.. HtmlMedium
+Medium <|.. PlainTextMedium
+Medium <|.. SpokenMedium
+Document -right-> "1" Medium : medium
+
+note bottom of SpokenMedium
+  <b>A voice has no page.</b>
+  No primitive is about paper.
+end note
+@enduml

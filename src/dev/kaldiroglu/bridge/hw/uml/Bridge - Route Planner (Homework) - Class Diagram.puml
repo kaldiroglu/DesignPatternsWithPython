@@ -1,0 +1,37 @@
+@startuml "Bridge - Route Planner (Homework) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 3 — route kinds over two map providers
+
+abstract class RoutePlanner <<Abstraction>> {
+  + maps : MapProvider
+  + plan(start, end, hubs)
+  # {abstract} _score(route)
+}
+class FastestRoute <<RefinedAbstraction>>
+class CheapestRoute <<RefinedAbstraction>>
+class StepFreeRoute <<RefinedAbstraction>>
+protocol MapProvider <<Implementor>> {
+  + name : str
+  + travel_seconds(start, end)
+  + toll_minor(start, end)
+  + step_free(start, end)
+}
+class InHouseMaps <<ConcreteImplementor>>
+class VendorMaps <<ConcreteImplementor>>
+
+RoutePlanner <|-- FastestRoute
+RoutePlanner <|-- CheapestRoute
+RoutePlanner <|-- StepFreeRoute
+MapProvider <|.. InHouseMaps
+MapProvider <|.. VendorMaps
+RoutePlanner -right-> "1" MapProvider : maps
+
+note bottom of VendorMaps
+  <b>Better survey data.</b>
+  The step-free route changes,
+  and no route kind is touched.
+end note
+@enduml

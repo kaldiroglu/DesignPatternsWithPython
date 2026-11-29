@@ -1,0 +1,29 @@
+@startuml "Bridge - Violation - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title An override that breaks its parent's promise
+
+class AType {
+  + an_int_variable : int
+  + a_bool_variable : bool
+  + do_it()
+}
+class ASubType {
+  + a_string_variable : str | None
+  + do_it()
+  + write_it()
+}
+AType <|-- ASubType
+
+note right of AType
+  <b>do_it prints.</b>
+  Every caller may rely on that.
+end note
+note right of ASubType
+  <b>do_it stores the text instead.</b>
+  A caller holding AType sees nothing,
+  and nothing says why.
+end note
+@enduml

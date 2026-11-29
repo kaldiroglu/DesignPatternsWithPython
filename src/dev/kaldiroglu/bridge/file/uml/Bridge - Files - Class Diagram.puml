@@ -1,0 +1,46 @@
+@startuml "Bridge - Files - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The Bridge — two departments over three stores
+
+abstract class FileManager <<Abstraction>> {
+  + provider : FileProvider
+  + retained_versions : int
+  + read(path)
+  + save(path, content)
+  + versions(path)
+}
+class FinanceFileManager <<RefinedAbstraction>> {
+  + retained_versions = 5
+}
+class InsuranceFileManager <<RefinedAbstraction>> {
+  + retained_versions = 2
+}
+protocol FileProvider <<Implementor>> {
+  + name : str
+  + open(path)
+  + read(handle)
+  + write(handle, content)
+  + versions(handle)
+  + delete_version(handle, version)
+}
+class InMemoryProvider
+class EvernoteProvider <<ConcreteImplementor>>
+class SharepointProvider <<ConcreteImplementor>>
+class FileNetProvider <<ConcreteImplementor>>
+
+FileManager <|-- FinanceFileManager
+FileManager <|-- InsuranceFileManager
+FileProvider <|.. InMemoryProvider
+InMemoryProvider <|-- EvernoteProvider
+InMemoryProvider <|-- SharepointProvider
+InMemoryProvider <|-- FileNetProvider
+FileManager -right-> "1" FileProvider : provider
+
+note top of FileManager
+  <b>The rule is written once per department.</b>
+  2 + 3 classes give 6 combinations.
+end note
+@enduml

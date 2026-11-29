@@ -1,0 +1,23 @@
+@startuml "Bridge - Notifications (Problem Inherited Channel) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage three — the notification inherits the channel
+
+class EmailSender {
+  - _transports : Transports
+  # _deliver(address, subject, body)
+  # _channel_name : str
+}
+class EmailBoundUrgentNotification {
+  + send(to, message)
+}
+EmailSender <|-- EmailBoundUrgentNotification
+
+note right of EmailBoundUrgentNotification
+  <b>It is an email sender.</b>
+  Bora prefers SMS, and gets an email.
+  The base class cannot change.
+end note
+@enduml

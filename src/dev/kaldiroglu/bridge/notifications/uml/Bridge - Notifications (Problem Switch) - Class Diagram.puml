@@ -1,0 +1,33 @@
+@startuml "Bridge - Notifications (Problem Switch) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage one — one class with a match on each axis
+
+enum Kind {
+  SIMPLE
+  URGENT
+  DIGEST
+}
+enum ChannelKind {
+  EMAIL
+  SMS
+  PUSH
+}
+class SwitchingNotifier {
+  - _transports : Transports
+  + send(kind, channel, to, message)
+  - _send_simple(channel, to, m)
+  - _send_urgent(channel, to, m)
+  - _send_digest(channel, to, m)
+}
+SwitchingNotifier ..> Kind
+SwitchingNotifier ..> ChannelKind
+
+note bottom of SwitchingNotifier
+  <b>3 kinds x 3 channels = 9 branches.</b>
+  The SMS limit is in two of the three SMS
+  branches: _send_digest has none.
+end note
+@enduml

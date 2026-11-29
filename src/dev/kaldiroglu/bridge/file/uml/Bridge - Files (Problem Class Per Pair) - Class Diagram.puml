@@ -1,0 +1,28 @@
+@startuml "Bridge - Files (Problem Class Per Pair) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage two — a class for every pair of department and store
+
+class FinanceEvernoteManager {
+  + KEEP = 5
+  + save(path, content)
+}
+class InsuranceEvernoteManager {
+  + KEEP = 2
+  + save(path, content)
+}
+class FinanceSharepointManager {
+  + KEEP = 5
+  + save(path, content)
+}
+FinanceEvernoteManager -[hidden]right- InsuranceEvernoteManager
+InsuranceEvernoteManager -[hidden]right- FinanceSharepointManager
+
+note bottom of InsuranceEvernoteManager
+  <b>The Evernote calls are written twice.</b>
+  Six classes for six pairs,
+  and a fourth store is two more.
+end note
+@enduml

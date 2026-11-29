@@ -1,0 +1,22 @@
+@startuml "Bridge - Files (Problem Inherited Store) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Stage three — the store is the base class
+
+class EvernoteStore {
+  - _stores : VendorStores
+}
+class EvernoteBoundFinanceManager {
+  + KEEP = 5
+  + save(path, content)
+}
+EvernoteStore <|-- EvernoteBoundFinanceManager
+
+note right of EvernoteBoundFinanceManager
+  <b>The store cannot change.</b>
+  No line moves this manager
+  to SharePoint.
+end note
+@enduml

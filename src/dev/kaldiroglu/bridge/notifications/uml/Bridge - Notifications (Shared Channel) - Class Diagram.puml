@@ -1,0 +1,30 @@
+@startuml "Bridge - Notifications (Shared Channel) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Variation 2 — three notifications share one channel
+
+class SimpleNotification
+class UrgentNotification
+class DigestNotification
+class PooledChannel <<ConcreteImplementor>> {
+  - _delegate : NotificationChannel
+  - _lock : Lock
+  + users : int
+  + messages_sent : int
+  + acquire()
+}
+class EmailChannel
+
+SimpleNotification --> PooledChannel
+UrgentNotification --> PooledChannel
+DigestNotification --> PooledChannel
+PooledChannel -right-> "1" EmailChannel
+
+note right of PooledChannel
+  <b>GoF implementation issue 3.</b>
+  (sharing implementors)
+  One object and one connection.
+end note
+@enduml

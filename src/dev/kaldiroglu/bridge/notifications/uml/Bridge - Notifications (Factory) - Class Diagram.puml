@@ -1,0 +1,29 @@
+@startuml "Bridge - Notifications (Factory) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Variation 1 — a factory chooses the channel
+
+class NotificationService {
+  - _factory : ChannelFactory
+  + send(kind, to, message)
+}
+class PreferenceChannelFactory {
+  - _channels : dict
+  + __call__(recipient)
+  + register(kind, channel)
+}
+protocol NotificationChannel <<Implementor>>
+abstract class Notification <<Abstraction>>
+
+NotificationService -right-> "1" PreferenceChannelFactory
+PreferenceChannelFactory ..> NotificationChannel : chooses
+NotificationService ..> Notification : makes
+
+note bottom of PreferenceChannelFactory
+  <b>GoF implementation issue 2.</b>
+  (creating the right Implementor object)
+  The recipient's stored preference decides.
+end note
+@enduml

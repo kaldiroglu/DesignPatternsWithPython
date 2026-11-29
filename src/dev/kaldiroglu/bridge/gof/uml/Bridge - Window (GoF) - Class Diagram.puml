@@ -1,0 +1,44 @@
+@startuml "Bridge - Window (GoF) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Sample Code — the window holds a WindowImp
+
+class Window <<Abstraction>> {
+  + imp : WindowImp
+  + platform : str
+  + draw_rect(canvas, x, y, w, h)
+  + draw_text(canvas, x, y, text)
+  + raise_window()
+  + lower_window()
+  + render()
+}
+class IconWindow <<RefinedAbstraction>> {
+  + label : str
+}
+class TransientWindow <<RefinedAbstraction>> {
+  + title : str
+}
+protocol WindowImp <<Implementor>> {
+  + platform : str
+  + device_rect(canvas, x, y, width, height)
+  + device_text(canvas, x, y, text)
+  + device_raise()
+  + device_lower()
+}
+class XWindowImp <<ConcreteImplementor>>
+class PMWindowImp <<ConcreteImplementor>>
+
+Window <|-- IconWindow
+Window <|-- TransientWindow
+WindowImp <|.. XWindowImp
+WindowImp <|.. PMWindowImp
+Window -right-> "1" WindowImp : imp
+
+note bottom of PMWindowImp
+  <b>No rectangle call on PM.</b>
+  device_rect draws a polyline
+  of four points (GoF p. 159).
+end note
+@enduml
