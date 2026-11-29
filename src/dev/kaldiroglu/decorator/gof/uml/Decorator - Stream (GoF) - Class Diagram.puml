@@ -1,0 +1,35 @@
+@startuml "Decorator - Stream (GoF) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Known Uses — a compressing stream and a 7-bit stream over any destination
+
+abstract class Stream <<Component>> {
+  + put_int(value : int)
+  + put_string(value : str)
+  + close()
+  # {abstract} _handle_buffer_full()
+}
+class FileStream <<ConcreteComponent>>
+class SocketStream <<ConcreteComponent>>
+class StreamDecorator <<Decorator>> {
+  - _component : Stream
+  + close()
+}
+class CompressingStream <<ConcreteDecorator>>
+class ASCII7Stream <<ConcreteDecorator>>
+
+Stream <|-- FileStream
+Stream <|-- SocketStream
+Stream <|-- StreamDecorator
+Stream <--o StreamDecorator : component
+StreamDecorator <|-- CompressingStream
+StreamDecorator <|-- ASCII7Stream
+
+note right of StreamDecorator
+  <b>close flushes, then closes.</b>
+  Its own buffer goes out first,
+  then the stream it wraps closes.
+end note
+@enduml

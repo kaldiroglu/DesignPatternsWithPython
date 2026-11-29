@@ -1,0 +1,32 @@
+@startuml "Decorator - Text View (GoF) - Class Diagram"
+skinparam nodesep 60
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF Motivation — a text view with a border and a scrollbar
+
+protocol VisualComponent <<Component>> {
+  + width : int
+  + height : int
+  + draw(canvas, x, y)
+}
+class TextView <<ConcreteComponent>>
+class Decorator <<Decorator>> {
+  + component : VisualComponent
+  + draw(canvas, x, y)
+}
+class BorderDecorator <<ConcreteDecorator>>
+class ScrollDecorator <<ConcreteDecorator>>
+
+VisualComponent <|.. TextView
+VisualComponent <|.. Decorator
+VisualComponent <--o Decorator : component
+Decorator <|-- BorderDecorator
+Decorator <|-- ScrollDecorator
+
+note right of Decorator
+  <b>It forwards to its component.</b>
+  A subclass draws its own part
+  before or after forwarding.
+end note
+@enduml

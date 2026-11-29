@@ -1,0 +1,32 @@
+@startuml "Decorator - Text View (GoF Problem) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — GoF's text view, one subclass per combination
+
+class TextView {
+  + width : int
+  + height : int
+  + draw(canvas, x, y)
+}
+class BorderedTextView
+class ScrolledTextView {
+  - _draw_scrollbar(canvas, x, y, height)
+}
+class BorderedScrolledTextView {
+  - _draw_scrollbar(canvas, x, y, height)
+}
+class ScrolledBorderedTextView
+
+TextView <|-- BorderedTextView
+TextView <|-- ScrolledTextView
+BorderedTextView <|-- BorderedScrolledTextView
+ScrolledTextView <|-- ScrolledBorderedTextView
+
+note bottom of BorderedScrolledTextView
+  <b>The scrollbar, copied.</b>
+  Its base class is the border,
+  so the scrollbar is written again.
+end note
+@enduml

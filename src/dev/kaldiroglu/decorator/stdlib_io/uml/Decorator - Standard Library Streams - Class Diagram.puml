@@ -1,0 +1,36 @@
+@startuml "Decorator - Standard Library Streams - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title The standard library's Decorator — io streams and gzip
+
+abstract class "io.IOBase" as IOBase <<Component>>
+abstract class "io.RawIOBase" as RawIOBase
+abstract class "io.BufferedIOBase" as BufferedIOBase
+abstract class "io.TextIOBase" as TextIOBase
+class "io.FileIO" as FileIO <<ConcreteComponent>>
+class "io.BufferedWriter" as BufferedWriter <<ConcreteDecorator>> {
+  + raw
+}
+class "gzip.GzipFile" as GzipFile <<ConcreteDecorator>> {
+  + fileobj
+}
+class "io.TextIOWrapper" as TextIOWrapper <<ConcreteDecorator>> {
+  + buffer
+}
+
+IOBase <|-- RawIOBase
+IOBase <|-- BufferedIOBase
+IOBase <|-- TextIOBase
+RawIOBase <|-- FileIO
+BufferedIOBase <|-- BufferedWriter
+BufferedIOBase <|-- GzipFile
+TextIOBase <|-- TextIOWrapper
+
+note bottom of GzipFile
+  <b>Each wrapper holds a stream.</b>
+  There is no shared Decorator
+  base class.
+end note
+@enduml

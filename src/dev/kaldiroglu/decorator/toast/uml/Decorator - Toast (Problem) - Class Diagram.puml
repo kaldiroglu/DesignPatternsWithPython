@@ -1,0 +1,39 @@
+@startuml "Decorator - Toast (Problem) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — one class for each item on the menu
+
+abstract class AbstractToast {
+  + name : str
+  + {abstract} calculate_price() : int
+}
+class CheeseToast {
+  + calculate_price() : int
+}
+class SausageToast {
+  + calculate_price() : int
+}
+class CheeseSausageToast {
+  + calculate_price() : int
+}
+class CheeseTomatoToast
+class SausageTomatoToast
+
+AbstractToast <|-- CheeseToast
+AbstractToast <|-- SausageToast
+AbstractToast <|-- CheeseSausageToast
+CheeseToast <|-- CheeseTomatoToast
+SausageToast <|-- SausageTomatoToast
+
+note bottom of CheeseSausageToast
+  <b>return 8 + 8 - 5</b>
+  Both prices copied by hand,
+  the bread taken off once.
+end note
+note bottom of CheeseTomatoToast
+  <b>The tomato is written twice.</b>
+  Each subclass adds its own 2.
+end note
+@enduml

@@ -36,9 +36,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Structural | Adapter | `electricity` (main example), `gof`, `hw` |
 | Structural | Bridge | `notifications` (main example), `file`, `shape`, `basic`, `violation`, `gof`, `retrofit`, `hw` |
 | Structural | Composite | `bom` (main example), `gof`, `graphic`, `file_system`, `hw` |
+| Structural | Decorator | `middleware` (main example), `toast`, `gof`, `stdlib_io`, `hw` |
 
 Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter, Bridge and Composite; the rest of them, and then the Creational patterns, follow one at a time.
+with Adapter, Bridge, Composite and Decorator; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -248,6 +249,26 @@ tests/composite/   test_bom_problem.py, test_bom_solution.py, test_bom_compariso
                    test_runner.py
 ```
 
+For Decorator:
+
+```
+src/dev/kaldiroglu/decorator/
+  __main__.py      the runner
+  middleware/      domain.py, console.py, copy_paste.py, flags.py, subclasses.py,
+                   classic.py, ordering.py, functional.py, fluent.py, every_design.py
+  toast/           problem.py, solution.py
+  gof/             canvas.py, visual_problem.py, visual_solution.py, skin_and_guts.py,
+                   stream_common.py, stream_problem.py, stream_solution.py, both.py
+  stdlib_io/       invoice.py
+  hw/              invoice_pipeline.py, fee_engine.py, power_ups.py
+tests/decorator/   test_middleware_problem.py, test_middleware_classic.py,
+                   test_middleware_ordering.py, test_middleware_variations.py,
+                   test_middleware_comparison.py, test_toast_problem.py,
+                   test_toast_solution.py, test_gof_visual.py, test_skin_and_guts.py,
+                   test_gof_stream.py, test_stdlib_io.py, test_homework.py,
+                   test_type_checker.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -417,6 +438,22 @@ and `functools.partial` instead of command classes, and its runs print the same 
   runs mypy on both kinds of call. The bill of materials keeps its roll-ups and clears them
   up through its parents when a line changes; the file system keeps each directory's size
   the same way. The docstrings name the GoF roles: Component, Leaf, Composite, Client.
+- **A Decorator's Component is a protocol, marked `@runtime_checkable`, and the Decorator
+  is a base class that holds it.** `PriceFeedDecorator` holds a `PriceFeed` in `inner`,
+  `Topping` a `Toastable` in `component`, and GoF's `Decorator` a `VisualComponent`; a
+  component is read-only, so a chain changes by being built again, as the power-ups'
+  `EffectStack` does. Where the book's own design uses inheritance for the Component, as
+  GoF's `Stream` does, it is an abstract base class. The functional variation writes a
+  decorator as a function from a handler to a handler, `type Middleware = Callable[[Handler],
+  Handler]`, and nests a list of them with `functools.reduce`; the fluent variation is a
+  builder that does the same with the classic classes. Money is `Decimal`, rounded half up
+  after every adjustment, and every count a run prints, such as 325 orders or 31
+  combinations, is worked out with `math.perm` or by counting the classes, and checked by
+  a test that lists what it counts. `tests/decorator/test_type_checker.py` runs mypy to
+  show that a decorator refuses `None` and that the vendor's `@final` feed cannot be
+  subclassed. The standard library's own decorators, `io` streams and `gzip.GzipFile`, are
+  the `stdlib_io` example. The docstrings name the GoF roles: Component,
+  ConcreteComponent, Decorator, ConcreteDecorator.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -465,4 +502,6 @@ uv run python -m dev.kaldiroglu.bridge           # lists the Bridge runs
 uv run python -m dev.kaldiroglu.bridge notifications-combinations  # runs one of them
 uv run python -m dev.kaldiroglu.composite        # lists the Composite runs
 uv run python -m dev.kaldiroglu.composite bom-roll-ups            # runs one of them
+uv run python -m dev.kaldiroglu.decorator        # lists the Decorator runs
+uv run python -m dev.kaldiroglu.decorator middleware-classic      # runs one of them
 ```

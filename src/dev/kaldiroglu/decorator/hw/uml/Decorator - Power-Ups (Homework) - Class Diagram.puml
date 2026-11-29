@@ -1,0 +1,44 @@
+@startuml "Decorator - Power-Ups (Homework) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 3 — power-ups that can be revoked
+
+protocol Combatant <<Component>> {
+  + damage : int
+}
+class Fighter <<ConcreteComponent>>
+class PowerUp <<Decorator>> {
+  + component : Combatant
+}
+class DoubleDamage
+class Poison
+class Berserk
+class EffectStack {
+  + grant(effect : Effect)
+  + revoke(name : str) : bool
+  + advance(ticks : int)
+  + chain() : Combatant
+}
+class Effect {
+  + name : str
+  + expires_at_tick : int
+  + apply(combatant) : Combatant
+}
+
+Combatant <|.. Fighter
+Combatant <|.. PowerUp
+Combatant <|.. EffectStack
+Combatant <--o PowerUp : component
+PowerUp <|-- DoubleDamage
+PowerUp <|-- Poison
+PowerUp <|-- Berserk
+EffectStack o--> "*" Effect
+
+note right of EffectStack
+  <b>It keeps the recipes.</b>
+  The chain is built again
+  on every call.
+end note
+@enduml

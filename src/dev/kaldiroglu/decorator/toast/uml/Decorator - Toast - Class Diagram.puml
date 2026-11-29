@@ -1,0 +1,46 @@
+@startuml "Decorator - Toast - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Decorator — one class for each topping, wrapped around bread
+
+protocol Toastable <<Component>> {
+  + calculate_price() : int
+  + toppings : tuple[Topping, ...]
+}
+class ToastBread <<ConcreteComponent>> {
+  + name : str
+  + price : int
+}
+class Topping <<Decorator>> {
+  + component : Toastable
+  + calculate_price() : int
+}
+class Promotion <<ConcreteDecorator>> {
+  + component : Toastable
+  + percentage_off : int
+}
+class Cheese
+class Sausage
+class Tomato
+class Ketchup
+class Salad
+
+Toastable <|.. ToastBread
+Toastable <|.. Topping
+Toastable <|.. Promotion
+Toastable <--o Topping : component
+Toastable <--o Promotion : component
+Topping <|-- Cheese
+Topping <|-- Sausage
+Topping <|-- Tomato
+Topping <|-- Ketchup
+Topping <|-- Salad
+
+note right of Promotion
+  <b>It multiplies.</b>
+  It is not a Topping, so it
+  is never in toppings.
+end note
+@enduml

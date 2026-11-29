@@ -1,0 +1,41 @@
+@startuml "Decorator - Skin and Guts (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF implementation issue 4 — the skin is a decorator, the guts a strategy
+
+class Decorator <<Decorator>> {
+  + component : VisualComponent
+}
+class SwitchingBorderDecorator {
+  - _style : Style
+}
+class StyledBorderDecorator {
+  - _style : BorderStyle
+}
+enum Style {
+  SOLID
+  DASHED
+  THICK
+}
+protocol BorderStyle <<Strategy>> {
+  + stroke(canvas, x, y, width, height)
+}
+class SolidBorder
+class DashedBorder
+class ThickBorder
+
+Decorator <|-- SwitchingBorderDecorator
+Decorator <|-- StyledBorderDecorator
+SwitchingBorderDecorator --> Style
+BorderStyle <--o StyledBorderDecorator : style
+BorderStyle <|.. SolidBorder
+BorderStyle <|.. DashedBorder
+BorderStyle <|.. ThickBorder
+
+note right of SwitchingBorderDecorator
+  <b>A match on Style.</b>
+  A fourth style edits this class.
+end note
+@enduml

@@ -1,0 +1,37 @@
+@startuml "Decorator - Invoice Pipeline (Homework) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 1 — an invoice pipeline that can be undone
+
+protocol Pipeline <<Component>> {
+  + process(data : bytes) : bytes
+  + undo(data : bytes) : bytes
+}
+class PlainInvoice <<ConcreteComponent>>
+abstract class PipelineStage <<Decorator>> {
+  + process(data : bytes) : bytes
+  + undo(data : bytes) : bytes
+  # {abstract} _forward(data : bytes) : bytes
+  # {abstract} _backward(data : bytes) : bytes
+}
+class Compressed
+class Encrypted
+class WithHeader
+class Checksummed
+
+Pipeline <|.. PlainInvoice
+Pipeline <|.. PipelineStage
+Pipeline <--o PipelineStage : inner
+PipelineStage <|-- Compressed
+PipelineStage <|-- Encrypted
+PipelineStage <|-- WithHeader
+PipelineStage <|-- Checksummed
+
+note right of PipelineStage
+  <b>undo is the mirror of process.</b>
+  Out: inner first, then this stage.
+  Back: this stage, then the inner.
+end note
+@enduml

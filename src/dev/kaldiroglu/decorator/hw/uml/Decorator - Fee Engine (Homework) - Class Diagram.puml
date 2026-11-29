@@ -1,0 +1,36 @@
+@startuml "Decorator - Fee Engine (Homework) - Class Diagram"
+skinparam nodesep 30
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Homework 2 — fees, VAT and discounts on one amount
+
+protocol Charge <<Component>> {
+  + amount : Decimal
+}
+class BasketTotal <<ConcreteComponent>>
+abstract class Adjustment <<Decorator>> {
+  + amount : Decimal
+  # {abstract} _adjust(base : Decimal) : Decimal
+}
+class PlatformFee
+class TransactionFee
+class ValueAddedTax
+class PromotionalDiscount
+class Voucher
+
+Charge <|.. BasketTotal
+Charge <|.. Adjustment
+Charge <--o Adjustment : component
+Adjustment <|-- PlatformFee
+Adjustment <|-- TransactionFee
+Adjustment <|-- ValueAddedTax
+Adjustment <|-- PromotionalDiscount
+Adjustment <|-- Voucher
+
+note right of Adjustment
+  <b>Each step rounds half up.</b>
+  Two places after every
+  adjustment.
+end note
+@enduml

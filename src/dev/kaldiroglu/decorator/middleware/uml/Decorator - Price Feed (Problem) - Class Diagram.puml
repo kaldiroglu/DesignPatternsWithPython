@@ -1,0 +1,53 @@
+@startuml "Decorator - Price Feed (Problem) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — copies, flags, and a subclass per combination
+
+protocol PriceFeed {
+  + quote_for(sku : str) : Quote
+}
+class SimulatedRemotePriceFeed {
+  + fail_next(count : int)
+  + call_count : int
+}
+class CopyPasteOrderService {
+  + price_for_order(sku : str) : Quote
+  + price_for_reorder(sku : str) : Quote
+}
+class FlaggedPriceFeed {
+  logging_enabled : bool
+  timing_enabled : bool
+  retry_enabled : bool
+  caching_enabled : bool
+  rate_limit_enabled : bool
+  + quote_for(sku : str) : Quote
+}
+class BasicPriceFeed
+class LoggingPriceFeed
+class RetryingPriceFeed
+class RetryingLoggingPriceFeed
+class CachingRetryingLoggingPriceFeed
+
+PriceFeed <|.. SimulatedRemotePriceFeed
+PriceFeed <|.. FlaggedPriceFeed
+CopyPasteOrderService --> PriceFeed : feed
+FlaggedPriceFeed --> PriceFeed : supplier
+SimulatedRemotePriceFeed <|-- BasicPriceFeed
+BasicPriceFeed <|-- LoggingPriceFeed
+BasicPriceFeed <|-- RetryingPriceFeed
+RetryingPriceFeed <|-- RetryingLoggingPriceFeed
+RetryingLoggingPriceFeed <|-- CachingRetryingLoggingPriceFeed
+
+note right of FlaggedPriceFeed
+  <b>Five switches, 32 settings.</b>
+  The order of the concerns
+  is fixed in quote_for.
+end note
+note right of CachingRetryingLoggingPriceFeed
+  <b>The name lists the order.</b>
+  Every order is another class:
+  325 for five concerns.
+end note
+@enduml

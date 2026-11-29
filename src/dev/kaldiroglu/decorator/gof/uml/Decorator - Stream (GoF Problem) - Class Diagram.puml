@@ -1,0 +1,33 @@
+@startuml "Decorator - Stream (GoF Problem) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — GoF's streams, one subclass per destination and transformation
+
+abstract class Stream {
+  + put_int(value : int)
+  + put_string(value : str)
+  + close()
+  # {abstract} _handle_buffer_full()
+}
+class FileStream
+class SocketStream
+class CompressingFileStream
+class ASCII7FileStream
+class CompressingASCII7FileStream
+class CompressingSocketStream
+
+Stream <|-- FileStream
+Stream <|-- SocketStream
+FileStream <|-- CompressingFileStream
+FileStream <|-- ASCII7FileStream
+CompressingFileStream <|-- CompressingASCII7FileStream
+SocketStream <|-- CompressingSocketStream
+
+note bottom of CompressingSocketStream
+  <b>The same body again.</b>
+  It repeats CompressingFileStream
+  under another base class.
+end note
+@enduml

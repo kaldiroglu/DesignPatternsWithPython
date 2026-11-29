@@ -1,0 +1,42 @@
+@startuml "Decorator - Price Feed - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Decorator — one class per concern, nested when the program runs
+
+protocol PriceFeed <<Component>> {
+  + quote_for(sku : str) : Quote
+}
+class SimulatedRemotePriceFeed <<ConcreteComponent>>
+class VendorPriceFeed <<ConcreteComponent>> <<final>>
+class PriceFeedDecorator <<Decorator>> {
+  + inner : PriceFeed
+  + quote_for(sku : str) : Quote
+}
+class LoggingPriceFeed
+class TimingPriceFeed
+class RetryingPriceFeed
+class CachingPriceFeed {
+  + hits : int
+  + misses : int
+}
+class RateLimitingPriceFeed {
+  + calls_in_window : int
+}
+
+PriceFeed <|.. SimulatedRemotePriceFeed
+PriceFeed <|.. VendorPriceFeed
+PriceFeed <|.. PriceFeedDecorator
+PriceFeed <--o PriceFeedDecorator : inner
+PriceFeedDecorator <|-- LoggingPriceFeed
+PriceFeedDecorator <|-- TimingPriceFeed
+PriceFeedDecorator <|-- RetryingPriceFeed
+PriceFeedDecorator <|-- CachingPriceFeed
+PriceFeedDecorator <|-- RateLimitingPriceFeed
+
+note right of PriceFeedDecorator
+  <b>It is a PriceFeed and holds one.</b>
+  By default it only forwards.
+end note
+@enduml
