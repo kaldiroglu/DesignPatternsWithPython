@@ -1,0 +1,35 @@
+@startuml "Facade - Checkout (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Facade — homework 1, and what the facade undoes when a step fails
+
+class CheckoutFacade <<Facade>> {
+  + place_order(customer_id, sku, quantity, amount, address) : OrderResult
+}
+class OrderResult <<frozen dataclass>> {
+  + placed : bool
+  + payment_reference : str | None
+  + shipment_reference : str | None
+  + failure : str | None
+}
+
+class InventoryService
+class PaymentService
+class ShippingService
+class ReceiptService
+
+CheckoutFacade ..> InventoryService
+CheckoutFacade ..> PaymentService
+CheckoutFacade ..> ShippingService
+CheckoutFacade ..> ReceiptService
+CheckoutFacade ..> OrderResult
+
+note right of CheckoutFacade
+  <b>The exercise is partial failure.</b>
+  Reserve, charge, book, receipt.
+  When a step fails, the facade undoes
+  the steps before it, the latest first.
+end note
+@enduml

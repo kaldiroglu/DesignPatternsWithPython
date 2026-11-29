@@ -37,9 +37,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Structural | Bridge | `notifications` (main example), `file`, `shape`, `basic`, `violation`, `gof`, `retrofit`, `hw` |
 | Structural | Composite | `bom` (main example), `gof`, `graphic`, `file_system`, `hw` |
 | Structural | Decorator | `middleware` (main example), `toast`, `gof`, `stdlib_io`, `hw` |
+| Structural | Facade | `notification` (main example), `gof`, `logging_facade`, `hw` |
 
 Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter, Bridge, Composite and Decorator; the rest of them, and then the Creational patterns, follow one at a time.
+with Adapter, Bridge, Composite, Decorator and Facade; the rest of them, and then the Creational patterns, follow one at a time.
 
 ## Layout
 
@@ -269,6 +270,19 @@ tests/decorator/   test_middleware_problem.py, test_middleware_classic.py,
                    test_type_checker.py, test_runner.py
 ```
 
+For Facade:
+
+```
+src/dev/kaldiroglu/facade/
+  __main__.py      the runner
+  notification/    services.py, problem.py, domain.py, solution1.py, solution2.py
+  gof/             parsing.py, program.py, generators.py, compiler.py, clients.py
+  logging_facade/  engines.py, logger.py, logger_factory.py, application.py, rebind.py
+  hw/              checkout.py, reporting.py, transcode.py
+tests/facade/      test_notification.py, test_compiler.py, test_logging_facade.py,
+                   test_homework.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -454,6 +468,22 @@ and `functools.partial` instead of command classes, and its runs print the same 
   subclassed. The standard library's own decorators, `io` streams and `gzip.GzipFile`, are
   the `stdlib_io` example. The docstrings name the GoF roles: Component,
   ConcreteComponent, Decorator, ConcreteDecorator.
+- **A Facade is one class in front of a subsystem that does not know about it.** The
+  subsystem's classes live in their own modules, and a test reads those modules' imports to
+  show that none of them imports the facade. A client's dependencies are counted from the
+  objects it holds with `printed.held_by`: the notification client without the pattern
+  holds one object of every class in `services`, and with it holds only the facade. The
+  facade's own surface is small: `NotificationFacade.notify` and `Compiler.compile` each
+  take one optional parameter, `channels` and `generator`, instead of a second method.
+  Channels are an `enum.Flag`, so a caller writes `Channel.EMAIL | Channel.SMS`. The
+  logging facade's `Logger` and its `LoggingEngine` are protocols, marked
+  `@runtime_checkable`; the engine is chosen with `logger_factory.use_engine`, a function
+  of a module that holds the choice in one module-level name, and
+  `StdlibLoggingEngine` passes the records to the standard `logging` module. The
+  notification services take a `clock`, so the tests fix the time an audit record prints.
+  Values such as `User`, `NotificationResult` and `OrderResult` are frozen dataclasses,
+  and money is `Decimal`. The docstrings name the GoF roles: Facade, subsystem classes,
+  Client.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -504,4 +534,6 @@ uv run python -m dev.kaldiroglu.composite        # lists the Composite runs
 uv run python -m dev.kaldiroglu.composite bom-roll-ups            # runs one of them
 uv run python -m dev.kaldiroglu.decorator        # lists the Decorator runs
 uv run python -m dev.kaldiroglu.decorator middleware-classic      # runs one of them
+uv run python -m dev.kaldiroglu.facade           # lists the Facade runs
+uv run python -m dev.kaldiroglu.facade notification              # runs one of them
 ```

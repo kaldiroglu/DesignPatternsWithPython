@@ -1,0 +1,61 @@
+@startuml "Facade - Notification - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Facade — five subsystem objects, and what the client holds
+
+package "problem" {
+  class ClientBefore as "Client" {
+    - _email_service : EmailService
+    - _sms_service : SMSService
+    - _slack_service : SlackService
+    - _push_service : PushNotificationService
+    - _logger : NotificationLogger
+    + confirm_order(user_id, user_email, user_phone, user_slack, user_device_token, dnd, order_id)
+  }
+}
+
+package "solution1 and solution2" {
+  class ClientAfter as "Client" {
+    - _notifier : NotificationFacade
+    + confirm_order(user, order_id)
+  }
+  class NotificationFacade <<Facade>> {
+    + notify(user, title, body) : NotificationResult
+    + notify(user, title, body, channels=Channel.ALL) : NotificationResult
+  }
+  note right of NotificationFacade
+    The second form is solution2's:
+    the caller may choose the channels.
+  end note
+}
+
+package "services (the subsystem, used by all three stages)" {
+  class EmailService
+  class SMSService
+  class SlackService
+  class PushNotificationService
+  class NotificationLogger
+}
+
+ClientAfter --> NotificationFacade
+NotificationFacade ..> EmailService
+NotificationFacade ..> SMSService
+NotificationFacade ..> SlackService
+NotificationFacade ..> PushNotificationService
+NotificationFacade ..> NotificationLogger
+
+note bottom of ClientBefore
+  <b>Five dependencies for one job.</b>
+  The rules, do-not-disturb and
+  the 160-character SMS limit, are
+  written again in every such client.
+end note
+
+note bottom of ClientAfter
+  <b>One dependency.</b>
+  The rules live in the facade,
+  so no client can forget them.
+end note
+@enduml

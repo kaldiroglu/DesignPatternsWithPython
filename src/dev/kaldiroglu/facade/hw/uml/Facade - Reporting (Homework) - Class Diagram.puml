@@ -1,0 +1,43 @@
+@startuml "Facade - Reporting (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Facade — homework 2, and the facade that did not help
+
+class LeakyReportFacade {
+  + plan_for(table, where, limit) : QueryPlan
+  + run(plan : QueryPlan) : ResultSetCursor
+  + to_pdf(title, rows) : bytes
+}
+
+class ReportFacade <<Facade>> {
+  + monthly_report(table, where, limit) : bytes
+}
+
+class QueryPlan <<subsystem>>
+class ResultSetCursor <<subsystem>> {
+  + advance() : bool
+  + current() : str
+}
+class QueryEngine <<subsystem>>
+class PdfRenderer <<subsystem>>
+
+LeakyReportFacade ..> QueryPlan
+LeakyReportFacade ..> ResultSetCursor
+ReportFacade ..> QueryEngine
+ReportFacade ..> PdfRenderer
+
+note bottom of LeakyReportFacade
+  <b>Its signatures name subsystem types.</b>
+  Callers still use QueryPlan and
+  ResultSetCursor, and still call
+  advance() before current().
+end note
+
+note bottom of ReportFacade
+  <b>Strings in, bytes out.</b>
+  No subsystem type is in
+  a method's signature.
+end note
+@enduml

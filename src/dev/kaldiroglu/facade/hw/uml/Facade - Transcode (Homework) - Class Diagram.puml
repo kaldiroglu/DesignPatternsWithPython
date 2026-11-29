@@ -1,0 +1,43 @@
+@startuml "Facade - Transcode (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Facade — homework 3, where the knowledge is the order of the calls
+
+class VideoConverter <<Facade>> {
+  + convert(source, target)
+}
+
+class Demuxer {
+  + demux()
+}
+class AudioDecoder {
+  + decode_audio()
+}
+class VideoDecoder {
+  + decode_video()
+}
+class Scaler {
+  + scale()
+}
+class Encoder {
+  + encode()
+}
+class Muxer {
+  + mux()
+}
+
+VideoConverter ..> Demuxer
+VideoConverter ..> AudioDecoder
+VideoConverter ..> VideoDecoder
+VideoConverter ..> Scaler
+VideoConverter ..> Encoder
+VideoConverter ..> Muxer
+
+note right of VideoConverter
+  <b>The six calls work only in one order.</b>
+  demux, decode, scale, encode, mux.
+  Nothing in the classes says so.
+end note
+@enduml

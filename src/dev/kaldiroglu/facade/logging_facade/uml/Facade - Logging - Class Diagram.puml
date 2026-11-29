@@ -1,0 +1,51 @@
+@startuml "Facade - Logging - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Facade — a logging facade, with the engine chosen when the application starts
+
+class application <<Client>>
+protocol Logger <<Facade>> {
+  + info(message, *arguments)
+  + is_info_enabled() : bool
+}
+class FacadeLogger {
+  + name : str
+  + engine : LoggingEngine
+}
+class logger_factory <<module>> {
+  + get_logger(name) : Logger
+  + use_engine(engine)
+}
+
+protocol LoggingEngine <<subsystem>> {
+  + is_enabled(logger_name, level) : bool
+  + log(event)
+}
+class ConsoleLoggingEngine
+class RecordingLoggingEngine
+class StdlibLoggingEngine
+
+Logger <|.. FacadeLogger
+LoggingEngine <|.. ConsoleLoggingEngine
+LoggingEngine <|.. RecordingLoggingEngine
+LoggingEngine <|.. StdlibLoggingEngine
+
+application --> Logger
+application ..> logger_factory
+logger_factory ..> FacadeLogger : creates
+FacadeLogger o--> "1" LoggingEngine
+
+note right of Logger
+  <b>Application code names this and nothing else.</b>
+  trace, debug, warn and error have the
+  same pair. is_info_enabled() lets a caller
+  skip work the engine would throw away.
+end note
+
+note right of StdlibLoggingEngine
+  Passes each record to the
+  standard logging module.
+end note
+@enduml

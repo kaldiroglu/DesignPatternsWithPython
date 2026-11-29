@@ -1,0 +1,58 @@
+@startuml "Facade - Compiler (GoF) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title GoF's compiler — one facade in front of the compiler subsystem
+
+class Client
+class Compiler <<Facade>> {
+  + compile(source_code, generator=None) : BytecodeStream
+}
+
+package "compiler subsystem" {
+  class Scanner {
+    + peek() : Token
+    + scan() : Token
+  }
+  class Token
+  class Parser {
+    + parse(scanner, builder)
+  }
+  class ProgramNodeBuilder {
+    + new_...(...) : ProgramNode
+    + root_node : ProgramNode
+  }
+  protocol ProgramNode {
+    + traverse(generator)
+  }
+  abstract class CodeGenerator {
+    + output : BytecodeStream
+    + {abstract} emit_...(...)
+  }
+  class StackMachineCodeGenerator
+  class RiscCodeGenerator
+  class BytecodeStream
+}
+
+CodeGenerator <|-- StackMachineCodeGenerator
+CodeGenerator <|-- RiscCodeGenerator
+
+Client --> Compiler
+Compiler ..> Scanner
+Compiler ..> Parser
+Compiler ..> ProgramNodeBuilder
+Compiler ..> CodeGenerator
+
+note right of Compiler
+  One method in front of
+  the subsystem classes.
+end note
+
+note bottom of BytecodeStream
+  <b>The subsystem knows nothing about the facade.</b>
+  GoF consequence 3, p. 188: "It doesn't prevent
+  applications from using subsystem classes
+  if they need to."
+end note
+@enduml
