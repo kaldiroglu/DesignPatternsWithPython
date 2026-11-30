@@ -89,7 +89,7 @@ only when it runs after the folding.
 | `gof-visual-both` | `visual_solution.both_designs` | The text view both ways |
 | `gof-stream-problem` | `stream_problem.one_subclass_per_pair` | The subclasses' bytes |
 | `gof-stream` | `stream_solution.two_decorators_over_any_destination` | Three chains' bytes |
-| `gof-stream-sample-code` | `stream_solution.client_chain` | GoF's chain: `12 3a cafe` |
+| `gof-stream-known-uses` | `stream_solution.client_chain` | GoF's chain: `12 3a cafe` |
 | `gof-stream-both` | `stream_solution.both_designs` | The streams both ways |
 | `gof` | `both.both_examples` | Both examples, both ways |
 
@@ -99,5 +99,5 @@ only when it runs after the folding.
 cd "Design Patterns with Python"
 uv run pytest tests/decorator/test_gof_visual.py tests/decorator/test_skin_and_guts.py tests/decorator/test_gof_stream.py
 uv run python -m dev.kaldiroglu.decorator gof-visual
-uv run python -m dev.kaldiroglu.decorator gof-stream-sample-code
+uv run python -m dev.kaldiroglu.decorator gof-stream-known-uses
 ```

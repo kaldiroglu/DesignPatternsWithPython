@@ -57,7 +57,7 @@ RUNS: dict[str, Callable[[], None]] = {
     "gof-visual-both": visual_solution.both_designs,
     "gof-stream-problem": stream_problem.one_subclass_per_pair,
     "gof-stream": stream_solution.two_decorators_over_any_destination,
-    "gof-stream-sample-code": stream_solution.client_chain,
+    "gof-stream-known-uses": stream_solution.client_chain,
     "gof-stream-both": stream_solution.both_designs,
     "gof": both.both_examples,
     "io": invoice.two_stacks,
