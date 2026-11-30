@@ -39,9 +39,10 @@ example prints the figures the slides quote, and a test checks each of them.
 | Structural | Decorator | `middleware` (main example), `toast`, `gof`, `stdlib_io`, `hw` |
 | Structural | Facade | `notification` (main example), `gof`, `logging_facade`, `hw` |
 | Structural | Flyweight | `forest` (main example), `gof`, `book`, `quote`, `pool`, `hw` |
+| Structural | Proxy | `pm` (main example), `network`, `gof`, `hw` |
 
-Every Behavioral pattern of the course is ported. The Structural patterns have begun,
-with Adapter, Bridge, Composite, Decorator, Facade and Flyweight; the rest of them, and then the Creational patterns, follow one at a time.
+Every Behavioral pattern and every Structural pattern of the course is ported. The
+Creational patterns follow, one at a time.
 
 ## Layout
 
@@ -299,6 +300,19 @@ tests/flyweight/   test_forest.py, test_glyphs.py, test_book.py, test_quote.py,
                    test_pool.py, test_homework.py, test_runner.py
 ```
 
+For Proxy:
+
+```
+src/dev/kaldiroglu/proxy/
+  __main__.py      the runner
+  pm/              pm1.py, pm2.py, pm3.py, pm4.py
+  network/         firewall.py
+  gof/             images.py, document.py
+  hw/              pricing.py, remote.py, vault.py, license.py
+tests/proxy/       test_pm.py, test_network.py, test_images.py, test_homework.py,
+                   test_type_checker.py, test_runner.py
+```
+
 A module named `functions.py` builds the example's requests from plain functions, closures
 and `functools.partial` instead of command classes, and its runs print the same lines.
 
@@ -521,6 +535,23 @@ and `functools.partial` instead of command classes, and its runs print the same 
   counter-example, lends `PooledConnection`s from a `queue.Queue`, and a connection is a
   context manager. The docstrings name the GoF roles: Flyweight, ConcreteFlyweight,
   UnsharedConcreteFlyweight, FlyweightFactory, Client.
+- **A Proxy is a written class that holds the real subject and forwards to it.** The
+  Subject is a `typing.Protocol`, marked `@runtime_checkable`; the real subject and the
+  proxy both satisfy it and inherit from nothing, and the client's attribute is typed with
+  the protocol, which the tests read with `typing.get_type_hints`. Each kind of proxy is
+  shown by what it does with a call: a protection proxy (`ProxyPM`, `ProxyServer`) refuses
+  some calls and answers `find_job` itself, and a refusal raises a named error such as
+  `ForbiddenAccessError` or `NoLicenseAvailableError`; a virtual proxy (`ImageProxy`, stage
+  4's `ProxyPM`) creates its real subject on the first call that needs it, and a test
+  counts the real objects the proxy holds with `printed.held_by`; a caching proxy answers
+  from a `dict` until a time to live read from a passed-in clock runs out; a remote proxy
+  crosses a `Link` that stands in for the network in the same process, counts its latency
+  and scripts its failures; a smart reference counts its holders itself. Every real
+  subject counts what reached it, so a test fails if a proxy stops forwarding, forwards
+  twice or lets a refused call through. The real subject of stage 4 is `_RealPM`, private
+  to its module. `tests/proxy/test_type_checker.py` runs mypy to show that a proxy with
+  `None` as its subject is refused. The docstrings name the GoF roles: Subject,
+  RealSubject, Proxy, Client.
 - **Protocols of the language, not getters.** `Money` supports `+`, `-`, `*`, comparisons,
   `str` and format specs; a collection supports `len()` and iteration; a computed value is
   a property (`basket.list_total`, `receipt.saved`).
@@ -575,4 +606,6 @@ uv run python -m dev.kaldiroglu.facade           # lists the Facade runs
 uv run python -m dev.kaldiroglu.facade notification              # runs one of them
 uv run python -m dev.kaldiroglu.flyweight        # lists the Flyweight runs
 uv run python -m dev.kaldiroglu.flyweight forest                  # runs one of them
+uv run python -m dev.kaldiroglu.proxy            # lists the Proxy runs
+uv run python -m dev.kaldiroglu.proxy pm4                         # runs one of them
 ```

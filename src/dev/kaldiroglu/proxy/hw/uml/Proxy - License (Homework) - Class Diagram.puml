@@ -1,0 +1,51 @@
+@startuml "Proxy - License (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — homework 4: three kinds of proxy in one class
+
+protocol Application <<Subject>> {
+  + launch()
+  + open(document) : str
+  + close()
+}
+
+class VlsiDesigner <<RealSubject>> {
+  + {static} launch_count : int
+}
+
+class LicenseProxy <<Proxy>> {
+  - _user : str
+  - _real : VlsiDesigner | None
+  + has_license : bool
+}
+
+class LicenseServer {
+  + seats : int
+  - _holders : set[str]
+  - _waiting : deque[str]
+  + acquire(user) : bool
+  + release(user) : str | None
+  + queue : list[str]
+}
+
+Application <|.. VlsiDesigner
+Application <|.. LicenseProxy
+VlsiDesigner -[hidden]right- LicenseProxy
+
+LicenseProxy .[norank].> VlsiDesigner : creates once a\nseat is granted
+LicenseProxy -[norank]-> LicenseServer : asks
+
+note bottom of LicenseProxy
+  <b>Three kinds at once.</b>
+  Protection: refuses when the seats are gone.
+  Virtual: a refused student costs no object.
+  Smart reference: close() gives the seat back.
+end note
+
+note bottom of VlsiDesigner
+  <b>Holds no LicenseServer.</b>
+  More seats need no change here.
+end note
+@enduml

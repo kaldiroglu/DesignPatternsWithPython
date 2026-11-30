@@ -1,0 +1,54 @@
+@startuml "Proxy - Network - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — a protection proxy with no people in it
+
+protocol Network <<Subject>> {
+  + telnet(ip, target_ip)
+  + ftp(ip, target_ip)
+}
+
+class Gateway <<RealSubject>> {
+  + ftp_calls : int
+  + telnet_calls : int
+  + reset_counts()
+}
+
+class ProxyServer <<Proxy>> {
+  - _gateway : Network
+  - _log : Logger
+  - _filter(protocol, ip, target_ip)
+}
+
+class NetworkServer {
+  + network : Network
+}
+class Logger {
+  + log(message)
+  + entries : tuple[str, ...]
+}
+class ForbiddenAccessError
+
+Network <|.. Gateway
+Network <|.. ProxyServer
+Gateway -[hidden]right- ProxyServer
+
+ProxyServer o-[norank]-> "1" Network : _gateway
+ProxyServer -[norank]-> Logger : logs every request
+ProxyServer .[norank].> ForbiddenAccessError : raises
+NetworkServer .[norank].> ProxyServer : hands out
+
+note bottom of ProxyServer
+  <b>Logs, then checks, then forwards.</b>
+  A refused request never
+  reaches the gateway.
+end note
+
+note bottom of Gateway
+  <b>No access rule.</b> Called directly,
+  it does what the proxy refuses,
+  and the tests use that.
+end note
+@enduml

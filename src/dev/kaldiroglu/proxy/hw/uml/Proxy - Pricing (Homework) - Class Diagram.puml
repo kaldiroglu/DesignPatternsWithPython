@@ -1,0 +1,49 @@
+@startuml "Proxy - Pricing (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — homework 1, the caching proxy
+
+protocol PriceService <<Subject>> {
+  + price_of(sku) : Money
+}
+
+class SupplierPriceService <<RealSubject>> {
+  + calls : int
+}
+
+class CachingPriceProxy <<Proxy>> {
+  - _cache : dict[str, _Entry]
+  - _ttl_millis : int
+  + hits : int
+  + misses : int
+  + invalidate(sku)
+}
+
+protocol Clock {
+  + millis() : int
+}
+class ManualClock {
+  + advance(millis)
+}
+
+PriceService <|.. SupplierPriceService
+PriceService <|.. CachingPriceProxy
+SupplierPriceService -[hidden]right- CachingPriceProxy
+Clock <|.. ManualClock
+
+CachingPriceProxy o-[norank]-> "1" PriceService : _supplier
+CachingPriceProxy o-[norank]-> "1" Clock
+
+note bottom of CachingPriceProxy
+  <b>Five identical requests cost one call.</b>
+  A decorator forwards and adds.
+  This proxy forwards only sometimes.
+end note
+
+note bottom of ManualClock
+  <b>Passed in.</b> The tests check
+  the expiry without sleeping.
+end note
+@enduml

@@ -1,0 +1,65 @@
+@startuml "Proxy - Prime Minister - Class Diagram"
+skinparam nodesep 30
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — pm3 is the pattern, and pm4 makes the proxy lazy
+
+package "pm3 — the pattern" {
+  class Citizen3 as "Citizen" {
+    + pm : PM
+  }
+  class PMSecretary {
+    + get_pm() : PM
+  }
+  protocol PM3 as "PM" <<Subject>> {
+    + listen(problem)
+    + find_job(name)
+  }
+  class RealPM <<RealSubject>>
+  class ProxyPM <<Proxy>> {
+    - _worth_her_time(problem) : bool
+  }
+}
+
+package "pm4 — protection and virtual proxy" {
+  class Citizen4 as "Citizen" <<frozen dataclass>> {
+    + pm : PM
+  }
+  protocol PM4 as "PM" <<Subject>> {
+    + listen(problem)
+    + find_job(name)
+  }
+  class RealPM4 as "_RealPM" <<RealSubject>>
+  class ProxyPM4 as "ProxyPM" <<Proxy>> {
+    + real_pm_created : bool
+    - _real() : _RealPM
+  }
+}
+
+note bottom of PMSecretary
+  <b>The attribute is the PM protocol.</b>
+  But the citizen takes a PMSecretary,
+  and the first citizen creates the PM.
+end note
+
+note bottom of RealPM4
+  <b>Private to the module.</b>
+  ProxyPM creates one on the
+  first call it forwards.
+end note
+
+Citizen3 --> PM3
+Citizen3 .right.> PMSecretary : get_pm()
+PM3 <|.. RealPM
+PM3 <|.. ProxyPM
+RealPM -[hidden]right- ProxyPM
+ProxyPM o-[norank]-> "1" PM3 : _pm
+PMSecretary .[norank].> ProxyPM : creates
+Citizen4 --> PM4
+PM4 <|.. RealPM4
+PM4 <|.. ProxyPM4
+RealPM4 -[hidden]right- ProxyPM4
+ProxyPM4 .[norank].> RealPM4 : creates
+Citizen3 -[hidden]right- Citizen4
+@enduml

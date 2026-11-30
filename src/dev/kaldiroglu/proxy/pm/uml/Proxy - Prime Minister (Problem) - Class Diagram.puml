@@ -1,0 +1,46 @@
+@startuml "Proxy - Prime Minister (Problem) - Class Diagram"
+skinparam nodesep 30
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Without the pattern — the PM screens, then a stand-in with no shared type
+
+package "pm1 — no proxy" {
+  class Citizen1 as "Citizen" <<frozen dataclass>> {
+    + pm : PM
+  }
+  class PM1 as "PM" {
+    + listen(problem)
+    + find_job(name)
+    - _worth_my_time(problem) : bool
+  }
+}
+
+package "pm2 — a stand-in, but no shared type" {
+  class Citizen2 as "Citizen" <<frozen dataclass>> {
+    + proxy : Proxy
+  }
+  class Proxy2 as "Proxy" {
+    + listen(problem)
+    + find_job(name)
+    - _worth_her_time(problem) : bool
+  }
+  class PM2 as "PM"
+}
+
+note bottom of PM1
+  <b>The screening rule is inside the class.</b>
+  The class it protects runs it.
+end note
+
+note bottom of PM2
+  <b>Proxy and PM share no type.</b>
+  The citizen's attribute changed
+  from PM to Proxy.
+end note
+
+Citizen1 --> PM1
+Citizen2 --> Proxy2
+Proxy2 --> PM2
+Citizen1 -[hidden]right- Citizen2
+@enduml

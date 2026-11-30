@@ -1,0 +1,71 @@
+@startuml "Proxy - Image (GoF) - Class Diagram"
+skinparam nodesep 40
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — GoF's own example: a virtual image proxy in a document editor
+
+protocol Graphic <<Subject>> {
+  + draw(at : Point)
+  + extent : Extent
+  + store()
+  + load()
+}
+
+class Image <<RealSubject>> {
+  + file_name : str
+  - _extent : Extent
+  + draw(at : Point)
+  + extent : Extent
+  + store()
+  + load()
+}
+
+class ImageProxy <<Proxy>> {
+  - _file_name : str
+  - _extent : Extent
+  - _image : Image | None
+  + load_count : int
+  + is_image_loaded : bool
+  + draw(at : Point)
+  + extent : Extent
+  + store()
+  + load()
+}
+
+class TextDocument <<Client>> {
+  - _graphics : list[Graphic]
+  + insert(graphic)
+  + layout_extent() : Extent
+  + draw(at : Point)
+}
+
+class Point <<frozen dataclass>> {
+  + x : int
+  + y : int
+}
+
+class Extent <<frozen dataclass>> {
+  + width : int
+  + height : int
+}
+
+Graphic <|.. Image
+Graphic <|.. ImageProxy
+Image -[hidden]right- ImageProxy
+
+ImageProxy o-[norank]-> "0..1" Image : created on the first draw
+TextDocument o-[norank]-> "*" Graphic
+Point -[hidden]right- Extent
+
+note bottom of Image
+  <b>Expensive to create.</b>
+  Creating one reads the
+  whole picture from disk.
+end note
+
+note bottom of ImageProxy
+  <b>Keeps the extent.</b> The page
+  is laid out without an image.
+end note
+@enduml

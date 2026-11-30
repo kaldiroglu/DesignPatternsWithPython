@@ -1,0 +1,45 @@
+@startuml "Proxy - Remote (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — homework 2, the remote proxy and what it hides
+
+protocol InventoryService <<Subject>> {
+  + stock_of(sku) : int
+}
+
+class WarehouseInventory <<RealSubject>>
+
+class RemoteInventoryProxy <<Proxy>> {
+  - _attempts : int
+}
+
+class Link {
+  + round_trips : int
+  + elapsed_millis : int
+  + fail_next(times) : Link
+  + cross()
+}
+
+class RemoteCallFailedError
+
+InventoryService <|.. WarehouseInventory
+InventoryService <|.. RemoteInventoryProxy
+WarehouseInventory -[hidden]right- RemoteInventoryProxy
+
+RemoteInventoryProxy o-[norank]-> "1" InventoryService : _warehouse
+RemoteInventoryProxy o-[norank]-> "1" Link
+Link .[norank].> RemoteCallFailedError : raises
+
+note right of InventoryService
+  <b>Says nothing about the network.</b>
+  No latency, no failure, no timeout.
+end note
+
+note bottom of Link
+  <b>Scripted failures, counted latency.</b>
+  Every run and every test agrees,
+  and nothing sleeps.
+end note
+@enduml

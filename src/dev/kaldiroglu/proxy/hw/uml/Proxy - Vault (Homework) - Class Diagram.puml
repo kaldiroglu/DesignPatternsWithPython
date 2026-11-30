@@ -1,0 +1,45 @@
+@startuml "Proxy - Vault (Homework) - Class Diagram"
+skinparam nodesep 50
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+hide empty members
+title Proxy — homework 3, the smart reference
+
+protocol Document <<Subject>> {
+  + read() : str
+  + write(text)
+  + close()
+}
+
+class StoredDocument <<RealSubject>> {
+  + {static} opens_performed : int
+  + is_open : bool
+}
+
+class DocumentHandle <<Proxy>> {
+  - _holders : int
+  - _write_lock_owner : str | None
+  + acquire() : DocumentHandle
+  + lock_for_writing(owner)
+  + write_as(owner, text)
+  + unlock(owner)
+}
+
+Document <|.. StoredDocument
+Document <|.. DocumentHandle
+StoredDocument -[hidden]right- DocumentHandle
+
+DocumentHandle o-[norank]-> StoredDocument : opens on\nfirst use
+
+note bottom of DocumentHandle
+  <b>GoF's three smart-reference actions.</b>
+  It counts the holders,
+  opens the document on first use,
+  and refuses a second writer.
+end note
+
+note bottom of StoredDocument
+  <b>One real close.</b> Two holders
+  and two closes close it once.
+end note
+@enduml
